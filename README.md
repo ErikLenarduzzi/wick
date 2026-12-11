@@ -6,7 +6,9 @@ A free, gamified live crypto charting app that runs entirely in your browser.
 - MA 20, MA 50, EMA 21, Bollinger bands, volume, RSI
 - Automatic break of structure, change of character and fair value gap detection, with alerts
 - Paper trading with a $10,000 balance, leverage up to 1000x and a liquidation line
-- XP, levels, ranks, daily quests, badges, power-ups and Boost mode rounds
+- Every trade is a pixel-art battle: longs fight the Bear, shorts fight the Bull, and your leverage picks your weapon
+- XP, levels, ranks, daily quests, badges, power-ups, an Armory and Boost mode boss rounds
+- Dark mode by default, with an Arcade colour toggle
 
 Everything is paper money. Nothing here places real orders or gives financial advice.
 

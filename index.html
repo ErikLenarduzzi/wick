@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wick live crypto charts</title>
-<meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
+<meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Every paper trade is a pixel-art battle against a bear or bull monster, with weapons picked by leverage. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -183,6 +183,37 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 .ql small{color:var(--mute);font-size:13px}
 .goal{list-style:none;padding:0!important}.goal li::before{content:'□ ';color:var(--mute)}.goal li.ok::before{content:'■ ';color:var(--up)}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
+
+#hudHero{width:36px;height:36px;image-rendering:pixelated}
+.wepline{display:flex;align-items:center;gap:8px;font-family:var(--px);font-size:13px;color:var(--gold);min-height:32px}
+.wepline img{width:32px;height:32px;image-rendering:pixelated}
+#arena{position:absolute;left:12px;top:92px;z-index:3;display:flex;align-items:flex-end;gap:10px;padding:30px 14px 8px;background:rgb(0 0 0/.6);border:2px solid var(--line);pointer-events:none}
+#arena.boss{border-color:var(--gold);box-shadow:0 0 18px rgb(255 201 60/.3)}#arena.win{border-color:var(--up)}#arena.lose{border-color:var(--dn)}#arena.retreat{border-color:var(--cyan)}
+.fighter{display:grid;justify-items:center;gap:4px;width:86px}
+.fighter small{font-family:var(--px);font-size:13px;color:var(--mute);white-space:nowrap}
+.spr{position:relative;width:64px;height:64px}
+.spr img{width:64px;height:64px;display:block;image-rendering:pixelated}
+.spr .wep{position:absolute;width:44px;height:44px;right:-28px;top:12px}
+#arena.boss #imgFoe{transform:scale(1.35);transform-origin:bottom}
+.hpb{width:74px;height:10px;border:2px solid var(--ink);padding:1px}.hpb i{display:block;height:100%;width:100%;background:var(--up);transition:width .25s}
+.hpb.foe i{background:var(--dn)}
+.vs{font-family:var(--px);font-size:16px;color:var(--gold);align-self:center}
+#arenaMsg{position:absolute;left:0;right:0;top:6px;text-align:center;font-family:var(--px);font-size:16px;color:var(--gold);text-shadow:0 0 10px var(--gold)}
+#fHero .spr{animation:bob 1s steps(2) infinite}#fFoe .spr{animation:bob 1.3s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.dmg .spr img{animation:flw .3s}.hit .spr img{animation:flr .35s}
+.dmg{animation:shk .3s}.hit{animation:shk .35s}
+@keyframes flw{0%{filter:brightness(3)}}@keyframes flr{0%{filter:sepia(1) saturate(9) hue-rotate(-50deg)}}
+@keyframes shk{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#arena.win #imgFoe{animation:pop .6s}#arena.lose #imgHero{animation:flr .5s 3}
+@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.3)}}
+.arm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.arm div{background:var(--panel);padding:8px 10px;display:grid;justify-items:start;gap:2px}
+.arm img{width:48px;height:48px;image-rendering:pixelated}
+.arm b{font-family:var(--px);font-weight:400;font-size:14px;color:var(--gold)}
+.arm span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){#arena{transform:scale(.8);transform-origin:top left}}
+@media(prefers-reduced-motion:reduce){#fHero .spr,#fFoe .spr,.dmg,.hit,.dmg .spr img,.hit .spr img,#arena.win #imgFoe,#arena.lose #imgHero{animation:none}}
 @media(prefers-reduced-motion:reduce){.toast,#boost.on,.fu,.fd{animation:none}}
 :root[data-skin=dark]{--bg:#050506;--panel:#0f0f12;--ink:#ececf0;--mute:#8b8b96;--line:#26262d;--grid:#141418;--pink:#121215;--cross:#8b8b96}
 :root[data-skin=dark] body::after{background:none}
@@ -205,7 +236,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
   <div class="note" id="note"><span class="dot"></span><span id="noteTx">Connecting…</span></div>
 </header>
 <div id="hud">
-  <div><span id="lv">LV 1</span><div class="xp"><i id="xpf"></i></div><span id="xpt"></span></div>
+  <div><img id="hudHero" alt=""><span id="lv">LV 1</span><div class="xp"><i id="xpf"></i></div><span id="xpt"></span></div>
   <div><small>Rank</small><span id="rank"></span></div>
   <div><small>Price</small><b id="bigp">–</b></div>
   <div><small>RSI power</small><div id="meter"></div><span id="pwt"></span></div>
@@ -218,6 +249,8 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <canvas id="cv" tabindex="0" aria-label="Price chart"></canvas>
     <div id="legend"></div>
     <div id="indPop" class="panel" hidden></div>
+    <div id="arena" hidden><div id="arenaMsg"></div><div class="fighter" id="fHero"><div class="hpb"><i id="hpHero"></i></div><div class="spr"><img id="imgHero" alt=""><img id="imgWep" class="wep" alt=""></div><small id="nmHero">You</small></div><div class="vs">VS</div><div class="fighter" id="fFoe"><div class="hpb foe"><i id="hpFoe"></i></div><div class="spr"><img id="imgFoe" alt=""></div><small id="nmFoe">Bear</small></div></div>
+    
   </div>
   <aside>
     <section id="trade">
@@ -225,6 +258,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <div class="in">
       <div class="seg" id="sizeSeg"><span class="lbl">Size</span><button data-v=".1">10%</button><button data-v=".25" aria-pressed="true">25%</button><button data-v=".5">50%</button></div>
       <div class="levrow"><span class="lbl">Leverage</span><input type="range" id="levIn" min="0" max="300" value="0" aria-label="Leverage"><b id="levTx">1x</b></div>
+      <div class="wepline"><img id="levWep" alt="" title="Your leverage picks your weapon"><span id="wepNm">Dagger</span></div>
       <div class="two"><label>Shield (stop) %<input id="slIn" type="number" min="0" step="0.1" value="2" inputmode="decimal"></label><label>Target %<input id="tpIn" type="number" min="0" step="0.1" value="4" inputmode="decimal"></label></div>
       <label class="pu" id="puTrail"><input type="checkbox" id="trailIn">Trailing shield<small>LV 2</small></label>
       <label class="pu" id="puBe"><input type="checkbox" id="beIn">Break-even shield<small>LV 3</small></label>
@@ -554,6 +588,210 @@ tickers();
 
 const GAME={};
 {
+const PAL={k:'#120a22',w:'#ffffff',g:'#a9aec4',d:'#565c76',y:'#ffc93c',b:'#8a5a2b',r:'#ff3d81',G:'#8cff3f',c:'#3de2ff',s:'#f2c09a',o:'#ff8a3d',B:'#7a4a2a',L:'#b07a4a',h:'#efe3c4',n:'#4a3560',m:'#6b4f8a',p:'#b05cff',a:'#a9aec4',A:'#6d7390'};
+const SPR={
+hero:[
+"................",
+".....kkkkkk.....",
+"....kaaaaaak....",
+"...kaaaaaaaak...",
+"...kaAkkkkAak...",
+"...kakcckcckk...",
+"...kaAkkkkAak...",
+"....kaaaaaak....",
+"..kkkkaaaakkkk..",
+".kaaakyyyykaaak.",
+".kaAakaaaakaAak.",
+".kssk kaak kssk.",
+"..kk.kaaaak.kk..",
+".....kakkak.....",
+".....kdk.kdk....",
+"....kkkk.kkkk...",
+],
+bear:[
+"..kk........kk..",
+".kBBk......kBBk.",
+".kBLkkkkkkkkLBk.",
+"..kBBBBBBBBBBk..",
+".kBBBBBBBBBBBBk.",
+".kBBwkBBBBwkBBk.",
+".kBBkkBBBBkkBBk.",
+".kBBBBhhhhBBBBk.",
+".kBBBhhkkhhBBBk.",
+"..kBBhrrrrhBBk..",
+"..kBBBhwwhBBBk..",
+".kkBBBBBBBBBBkk.",
+"kBBkBBBBBBBBkBBk",
+"kBBkBBBBBBBBkBBk",
+".kk.kBBkkBBk.kk.",
+"....kkk..kkk....",
+],
+bull:[
+"hh............hh",
+"khh..........hhk",
+".khh.kkkkkk.hhk.",
+"..khkmnnnnmkhk..",
+"...knnnnnnnnk...",
+"..knnrknnkrnnk..",
+"..knnkknnkknnk..",
+"..knnnnnnnnnnk..",
+"...kmggggggmk...",
+"...kggkggkggk...",
+"...kmggyyggmk...",
+"..kknnggggnnkk..",
+".knnnnnnnnnnnnk.",
+".knnknnnnnnknnk.",
+".kkk.knnnnk.kkk.",
+".....kkkkkk.....",
+],
+dagger:[
+"................",
+"................",
+"................",
+"............kk..",
+"...........kwk..",
+"..........kwgk..",
+".........kwgk...",
+"........kwgk....",
+".......kwgk.....",
+"...kk.kwgk......",
+"...kykkgk.......",
+"....kyyk........",
+"...kbkyk........",
+"..kbk.kk........",
+"..kk............",
+"................",
+],
+sword:[
+"..............kk",
+".............kwk",
+"............kwgk",
+"...........kwgk.",
+"..........kwgk..",
+".........kwgk...",
+"........kwgk....",
+".......kwgk.....",
+"......kwgk......",
+"..kk.kwgk.......",
+"..kykkgk........",
+"...kyyk.........",
+"..kbkyyk........",
+".kbk..kk........",
+"kbk.............",
+"kk..............",
+],
+axe:[
+".......kkk......",
+"......kwggk.....",
+".....kwgggdk....",
+"....kwggggdk....",
+"....kwgggdkbk...",
+".....kwgdkbbk...",
+"......kkkbbk....",
+".......kbbk.....",
+"......kbbk......",
+".....kbbk.......",
+"....kbbk........",
+"...kbbk.........",
+"..kbbk..........",
+".kbbk...........",
+".kkk............",
+"................",
+],
+blaster:[
+"................",
+"................",
+"................",
+"................",
+"..kkkkkkkkkkk...",
+".kdddddddddddkk.",
+"kdccdgggggggdcck",
+"kdccdddddddddkk.",
+".kddkkkkddkkk...",
+"..kdk..kddk.....",
+"..kdk..kdk......",
+"..kdk...k.......",
+"..kkk...........",
+"................",
+"................",
+"................",
+],
+cannon:[
+"................",
+"................",
+"...........kkk..",
+"..kkkkkkkkkrrrk.",
+".kddddddddkrorkk",
+"kdgggggggdkroook",
+"kdgggggggdkrorkk",
+".kddddddddkrrrk.",
+"..kdkkkkkdkkkk..",
+"..kdk..kdddk....",
+"..kdk...kddk....",
+"..kkk....kk.....",
+"................",
+"................",
+"................",
+"................",
+],
+shield:[
+"................",
+"..kkkkkkkkkkkk..",
+"..kccccccccccck.",
+"..kcwwccccccck..",
+"..kcwccyyccccck.",
+"..kccccyyccccck.",
+"..kccyyyyyycck..",
+"..kccccyyccccck.",
+"...kcccyycccck..",
+"...kcccccccccck.",
+"....kcccccccck..",
+".....kcccccck...",
+"......kcccck....",
+".......kcck.....",
+"........kk......",
+"................",
+],
+skull:[
+"................",
+"....kkkkkkkk....",
+"...kwwwwwwwwk...",
+"..kwwwwwwwwwwk..",
+"..kwwwwwwwwwwk..",
+"..kwkkkwwkkkwk..",
+"..kwkrkwwkrkwk..",
+"..kwkkkwwkkkwk..",
+"..kwwwwkkwwwwk..",
+"...kwwwwwwwwk...",
+"....kwkwkwkwk...",
+"....kwkwkwkk....",
+".....kkkkkk.....",
+"................",
+"................",
+"................",
+],
+coin:[
+"................",
+"................",
+".....kkkkkk.....",
+"....kyyyyyyk....",
+"...kyywwyyyyk...",
+"...kywyyyoyyk...",
+"...kyyyoyoyyk...",
+"...kyyyoyoyyk...",
+"...kyyyoyoyyk...",
+"...kyyyyyoyyk...",
+"...kyyyyyyyyk...",
+"....kyyyyyyk....",
+".....kkkkkk.....",
+"................",
+"................",
+"................",
+],
+};
+const URI={};
+function px(name,over){const key=name+JSON.stringify(over||{});if(URI[key])return URI[key];const c=document.createElement('canvas');c.width=16;c.height=16;const g=c.getContext('2d');SPR[name].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.'||ch===' ')return;g.fillStyle=(over&&over[ch])||PAL[ch]||'#f0f';g.fillRect(x,y,1,1)}));return URI[key]=c.toDataURL()}
+
 let S0=null;try{S0=JSON.parse(localStorage.getItem('wick:game'))}catch(e){}
 const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal:10000,start:10000,xp:0,pos:null,hist:[],badges:{},streak:0,best:0,day:'',dayN:0,tpRow:0,stops:0,shields:0},S0||{});
 const persist=()=>{try{localStorage.setItem('wick:game',JSON.stringify(S))}catch(e){}};
@@ -615,7 +853,7 @@ function close(reason){
   let pnl=P.side*(p-P.entry)*P.qty-p*P.qty*FEE;if(reason==='liq')pnl=-P.margin*(P.qty/P.q0)-P.realized;S.bal+=pnl;
   const total=P.realized+pnl-P.fee,pct=total/(P.entry*P.q0)*100;
   S.pos=null;S.hist.unshift({s:P.s,side:P.side,total,pct,reason,plan:P.plan,t:Date.now()});S.hist.length=Math.min(S.hist.length,60);
-  if(P.plan)S.planClosed++;if(total>0)qev('green');
+  if(P.plan)S.planClosed++;if(total>0){qev('green');master(P.lev)}arenaEnd(reason==='target'||(reason==='manual'&&total>0)?'win':reason==='stop'?'stop':reason==='liq'?'liq':'lose');
   if(reason==='liq'){S.liqs++;rekt('Liquidated',P.lev+'x '+P.s+' · '+sgn(total))}else toast(sgn(total),total>=0?'up':'dn',(reason==='target'?'Target hit':reason==='stop'?'Shield hit':'Closed')+' · '+P.s);
   if(reason==='target'){S.tpRow++;tune([523,659,784,1047]);qev('target');if(P.plan)setTimeout(()=>xp(30,'Target hit, plan executed','up'),500);if(S.tpRow>=3)badge('sniper')}
   else if(reason==='stop'){S.tpRow=0;tune([330,262,196]);if(P.plan){S.stops++;qev('stopok');setTimeout(()=>xp(15,'Stuck to the plan'),500);if(S.stops>=5)badge('iron')}}
@@ -658,8 +896,9 @@ function stats(){
   $('#statsBody').innerHTML=`<h4>Rank: ${RANKS[S.rank][0]}</h4>${nx?`<p class="k" style="margin:0 0 6px">Next rank: ${nx[0]} (+2 boost tokens)</p><ul class="goal">${nx[1].map(g=>`<li class="${g[1]()?'ok':''}">${g[0]}</li>`).join('')}</ul>`:'<p>Top rank reached.</p>'}
   <h4>Daily quests · ${S.tokens} boost tokens</h4><div class="ql">${Q.items.map(it=>`<div class="${it.done?'done':''}"><span>${QP[it.id][0]}</span><div class="bar"><i style="width:${Math.min(100,it.p/QP[it.id][1]*100)}%"></i></div><small>${it.done?'Done · +50 XP, +1 boost token':Math.min(it.p,QP[it.id][1])+' / '+QP[it.id][1]+' · reward 50 XP and a boost token'}</small></div>`).join('')}</div>
   <h4>Stats</h4><div class="sg">${cells.map(c=>`<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
+  <h4>Armory</h4><div class="arm">${WEP.map((w,i)=>`<div><img src="${px(w[2])}" alt=""><b>${w[1]}</b><span>${w[0]}x${WEP[i+1]?' to '+(WEP[i+1][0]-1)+'x':' and up'}</span><span>${(S.mastery||{})[w[1]]||0} wins</span></div>`).join('')}<div><img src="${heroURI()}" alt=""><b>Armor</b><span>${RANKS[S.rank][0]} armor</span><span>Changes color each rank</span></div></div>
   <h4>Badges</h4><div class="bg">${Object.entries(BADGES).map(([k,b])=>`<div class="${S.badges[k]?'got':''}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div>
-  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
+  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Every trade is a fight. Going long battles the Bear, going short battles the Bull. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
   <h4>Recent trades</h4>${h.length?`<table id="hist">${h.slice(0,10).map(x=>`<tr><td>${esc(x.s)}</td><td>${x.side>0?'Long':'Short'}</td><td>${x.reason==='target'?'Target':x.reason==='stop'?'Shield':'Manual'}</td><td class="${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</td><td>${x.plan?'On plan':'Off plan'}</td></tr>`).join('')}</table>`:'<p class="k">No trades yet. Set a shield and hit Long or Short.</p>'}`;
 }
 let armed=false;
@@ -734,7 +973,7 @@ function startBoost(side){
 }
 $('#pumpBtn').addEventListener('click',()=>startBoost(1));$('#dumpBtn').addEventListener('click',()=>startBoost(-1));
 function endBoost(why){const B=S.boost;if(!B)return;const p=priceOf(B.s);let pnl=why==='liq'?-B.margin:B.side*((isFinite(p)?p:B.entry)-B.entry)*B.qty;pnl=Math.max(pnl,-B.margin);
-  S.bal+=pnl;S.boost=null;const x=(B.margin+pnl)/B.margin;
+  S.bal+=pnl;S.boost=null;if(pnl>0)master(B.lev);arenaEnd(why==='liq'?'liq':pnl>0?'win':'lose');const x=(B.margin+pnl)/B.margin;
   if(why==='liq'){S.liqs=(S.liqs||0)+1;rekt('Liquidated','Boost '+B.lev+'x blew up · '+sgn(pnl))}
   else{qev('survive');if(pnl>0){toast('x'+x.toFixed(2)+' boost win','lv',sgn(pnl)+' · '+B.s);tune([523,659,784,1047,1319,1568])}else{toast('Boost over','dn',sgn(pnl)+' · survived')}}
   persist();hud();boostLive();req()}
@@ -753,7 +992,43 @@ GAME.boostDraw=(X,Y,n,pw)=>{const B=S.boost;if(!B||B.s!==st.sym.s)return;
   const p=bars[n-1].c,pnl=Math.max(-B.margin,B.side*(p-B.entry)*B.qty),x=(B.margin+pnl)/B.margin,left=Math.max(0,Math.ceil((B.end-Date.now())/1000));
   ctx.font='24px Silkscreen,monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=pnl>=0?C.up:C.dn;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=16;ctx.fillText('x'+x.toFixed(2)+'  '+left+'s',pw/2,10);ctx.shadowBlur=0};
 setInterval(()=>{if(S.boost&&S.boost.s===st.sym.s)req()},1000);
-GAME.more=()=>{rankCheck();const r=S.rank;$('#rank').innerHTML=`<span class="chev">${'<i></i>'.repeat(r+1)}</span>${RANKS[r][0]}`;$('#tok').textContent=S.tokens+' tokens';const Q=quests();$('#statsBtn').textContent='Profile · Quests '+Q.items.filter(i=>i.done).length+'/3'};
+
+// ===== sprites, weapons, battles =====
+const ARM=[['#a9aec4','#6d7390'],['#3de2ff','#1d7f99'],['#8cff3f','#4a9a1f'],['#ffc93c','#b07a10'],['#ff3d81','#a01d4c']];
+const WEP=[[1,'Dagger','dagger'],[5,'Sword','sword'],[25,'Battle axe','axe'],[100,'Plasma blaster','blaster'],[500,'Doom cannon','cannon']];
+const wep=l=>WEP.filter(w=>l>=w[0]).pop();
+const heroURI=()=>{const a=ARM[Math.min(S.rank||0,4)];return px('hero',{a:a[0],A:a[1]})};
+function wepLine(){const w=wep(lev);$('#levWep').src=px(w[2]);$('#wepNm').textContent=w[1]}
+$('#levIn').addEventListener('input',wepLine);
+const AR={last:NaN,until:0,id:''};
+const anim=(sel,c)=>{const e=$(sel);e.classList.remove('dmg','hit');void e.offsetWidth;e.classList.add(c)};
+const cl01=v=>Math.max(0,Math.min(1,isFinite(v)?v:1));
+function arena(){
+  if(Date.now()<AR.until)return;
+  const el=$('#arena'),B=S.boost,P=S.pos;
+  const T=B?{s:B.s,side:B.side,entry:B.entry,lev:B.lev,boss:1,id:'b'+B.end}:P?{s:P.s,side:P.side,entry:P.entry,lev:P.lev||1,tp:P.tp,sl:P.sl,liq:P.liq,id:'p'+P.t}:null;
+  if(!T){el.hidden=true;AR.id='';return}
+  const p=priceOf(T.s);if(!isFinite(p))return;
+  if(AR.id!==T.id){AR.id=T.id;AR.last=p;el.hidden=false;el.className=T.boss?'boss':'';const w=wep(T.lev);
+    $('#imgFoe').src=px(T.side>0?'bear':'bull');$('#imgHero').src=heroURI();$('#imgWep').src=px(w[2]);$('#imgWep').style.visibility='';
+    $('#nmFoe').textContent=(T.boss?'Boss ':'')+(T.side>0?'Bear':'Bull');$('#nmHero').textContent=w[1];$('#arenaMsg').textContent=T.boss?'Boss fight':(T.side>0?'A bear appears':'A bull appears')}
+  let foe,hero;const mv=p-T.entry;
+  if(B){const pnl=Math.max(-B.margin,B.side*mv*B.qty);foe=1-Math.max(0,pnl)/B.margin;hero=1+Math.min(0,pnl)/(B.margin*.9)}
+  else{foe=T.tp!=null?1-mv/(T.tp-T.entry):1-T.side*mv/T.entry/.04;const st0=T.sl!=null?T.sl:T.liq;hero=st0!=null?1-mv/(st0-T.entry):1+Math.min(0,T.side*mv/T.entry)/.1}
+  $('#hpFoe').style.width=cl01(foe)*100+'%';$('#hpHero').style.width=cl01(hero)*100+'%';
+  const d=T.side*(p-AR.last);if(d>0)anim('#fFoe','dmg');else if(d<0)anim('#fHero','hit');AR.last=p;
+}
+function arenaEnd(kind){const el=$('#arena');if(el.hidden)return;AR.until=Date.now()+2800;AR.id='';
+  const m=$('#arenaMsg');
+  if(kind==='win'){$('#imgFoe').src=px('coin');m.textContent='Victory! Loot dropped';el.className='win';$('#hpFoe').style.width='0%'}
+  else if(kind==='liq'){$('#imgHero').src=px('skull');$('#imgWep').style.visibility='hidden';m.textContent='Rekt';el.className='lose';$('#hpHero').style.width='0%'}
+  else if(kind==='stop'){$('#imgHero').src=px('shield');$('#imgWep').style.visibility='hidden';m.textContent='Shield held. Retreat';el.className='retreat'}
+  else{m.textContent=kind==='lose'?'Fled the fight':'Draw';el.className='retreat'}
+  setTimeout(()=>{if(Date.now()>=AR.until){AR.until=0;arena()}},2900)}
+const master=(l)=>{const w=wep(l||1)[1];S.mastery=S.mastery||{};S.mastery[w]=(S.mastery[w]||0)+1};
+setInterval(arena,500);
+wepLine();
+GAME.more=()=>{rankCheck();$('#hudHero').src=heroURI();const r=S.rank;$('#rank').innerHTML=`<span class="chev">${'<i></i>'.repeat(r+1)}</span>${RANKS[r][0]}`;$('#tok').textContent=S.tokens+' tokens';const Q=quests();$('#statsBtn').textContent='Profile · Quests '+Q.items.filter(i=>i.done).length+'/3'};
 hud();riskTx();posBox();boostLive();
 }
 {const b=$('#skinBtn'),set=k=>{document.documentElement.dataset.skin=k;b.textContent=k==='dark'?'Dark':'Arcade';try{localStorage.setItem('wick:skin',k)}catch(e){}};set(document.documentElement.dataset.skin||'dark');b.addEventListener('click',()=>set(document.documentElement.dataset.skin==='dark'?'arcade':'dark'))}
