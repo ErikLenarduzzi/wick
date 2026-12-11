@@ -187,7 +187,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #hudHero{width:36px;height:36px;image-rendering:pixelated}
 .wepline{display:flex;align-items:center;gap:8px;font-family:var(--px);font-size:13px;color:var(--gold);min-height:32px}
 .wepline img{width:32px;height:32px;image-rendering:pixelated}
-#arena{position:absolute;left:12px;top:92px;z-index:3;display:flex;align-items:flex-end;gap:10px;padding:30px 14px 8px;background:rgb(0 0 0/.6);border:2px solid var(--line);pointer-events:none}
+#arena{position:absolute;left:12px;top:92px;z-index:3;display:flex;align-items:flex-end;gap:10px;padding:44px 14px 8px;background:rgb(0 0 0/.6);border:2px solid var(--line);pointer-events:none}
 #arena.boss{border-color:var(--gold);box-shadow:0 0 18px rgb(255 201 60/.3)}#arena.win{border-color:var(--up)}#arena.lose{border-color:var(--dn)}#arena.retreat{border-color:var(--cyan)}
 .fighter{display:grid;justify-items:center;gap:4px;width:86px}
 .fighter small{font-family:var(--px);font-size:13px;color:var(--mute);white-space:nowrap}
@@ -198,7 +198,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 .hpb{width:74px;height:10px;border:2px solid var(--ink);padding:1px}.hpb i{display:block;height:100%;width:100%;background:var(--up);transition:width .25s}
 .hpb.foe i{background:var(--dn)}
 .vs{font-family:var(--px);font-size:16px;color:var(--gold);align-self:center}
-#arenaMsg{position:absolute;left:0;right:0;top:6px;text-align:center;font-family:var(--px);font-size:16px;color:var(--gold);text-shadow:0 0 10px var(--gold)}
+#arenaMsg{position:absolute;left:0;right:0;top:12px;text-align:center;font-family:var(--px);font-size:16px;color:var(--gold);text-shadow:0 0 10px var(--gold)}
 #fHero .spr{animation:bob 1s steps(2) infinite}#fFoe .spr{animation:bob 1.3s steps(2) infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
 .dmg .spr img{animation:flw .3s}.hit .spr img{animation:flr .35s}
@@ -214,6 +214,26 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 .arm span{font-size:13px;color:var(--mute)}
 @media(max-width:600px){#arena{transform:scale(.8);transform-origin:top left}}
 @media(prefers-reduced-motion:reduce){#fHero .spr,#fFoe .spr,.dmg,.hit,.dmg .spr img,.hit .spr img,#arena.win #imgFoe,#arena.lose #imgHero{animation:none}}
+
+.hpb{position:relative}
+#shMark{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.hpn{font-style:normal;font-family:var(--px);font-size:13px;color:var(--ink)}
+.fighter{position:relative}
+.fighter.low .hpb{animation:blink .5s steps(2) infinite}.fighter.low .hpb i{background:var(--dn)}
+@keyframes blink{50%{border-color:var(--dn)}}
+.dpop{position:absolute;top:18px;left:50%;font-family:var(--px);font-size:16px;pointer-events:none;animation:dpop .9s ease-out forwards;text-shadow:0 0 6px #000}
+@keyframes dpop{to{transform:translate(-50%,-34px);opacity:0}}
+#arena.lose #arenaMsg{font-size:28px;color:var(--dn);text-shadow:0 0 14px var(--dn);top:6px}
+#recent{border-bottom:2px solid var(--line);padding-bottom:8px}
+#rec{display:grid;padding:0 14px}
+#rec .tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+#rec img{width:24px;height:24px;image-rendering:pixelated}
+#rec small{display:block;color:var(--mute);font-size:12px}
+#rec .pl{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+#rec p{margin:4px 0;color:var(--mute);font-size:13px}
+#allBtn{margin:8px 14px 0;font-family:var(--px);font-size:13px;min-height:34px}
+#wlr{font-size:13px}
+@media(prefers-reduced-motion:reduce){.dpop,.fighter.low .hpb{animation:none}}
 @media(prefers-reduced-motion:reduce){.toast,#boost.on,.fu,.fd{animation:none}}
 :root[data-skin=dark]{--bg:#050506;--panel:#0f0f12;--ink:#ececf0;--mute:#8b8b96;--line:#26262d;--grid:#141418;--pink:#121215;--cross:#8b8b96}
 :root[data-skin=dark] body::after{background:none}
@@ -249,7 +269,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <canvas id="cv" tabindex="0" aria-label="Price chart"></canvas>
     <div id="legend"></div>
     <div id="indPop" class="panel" hidden></div>
-    <div id="arena" hidden><div id="arenaMsg"></div><div class="fighter" id="fHero"><div class="hpb"><i id="hpHero"></i></div><div class="spr"><img id="imgHero" alt=""><img id="imgWep" class="wep" alt=""></div><small id="nmHero">You</small></div><div class="vs">VS</div><div class="fighter" id="fFoe"><div class="hpb foe"><i id="hpFoe"></i></div><div class="spr"><img id="imgFoe" alt=""></div><small id="nmFoe">Bear</small></div></div>
+    <div id="arena" hidden><div id="arenaMsg"></div><div class="fighter" id="fHero"><div class="hpb"><i id="hpHero"></i><b id="shMark" hidden></b></div><em class="hpn" id="hpHeroN">HP 100</em><div class="spr"><img id="imgHero" alt=""><img id="imgWep" class="wep" alt=""></div><small id="nmHero">You</small></div><div class="vs">VS</div><div class="fighter" id="fFoe"><div class="hpb foe"><i id="hpFoe"></i></div><em class="hpn" id="hpFoeN">HP 100</em><div class="spr"><img id="imgFoe" alt=""></div><small id="nmFoe">Bear</small></div></div>
     
   </div>
   <aside>
@@ -276,6 +296,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
       <div id="boostLive" hidden></div>
     </div>
   </section>
+  <section id="recent"><h2>Recent trades <span id="wlr"></span></h2><div id="rec"></div><button id="allBtn">All stats</button></section>
   <h2>Watchlist</h2>
     <div id="wl"></div>
   </aside>
@@ -825,7 +846,7 @@ function hud(){
   $('#streak').textContent=S.streak;const m=mult(),bo=$('#boost');bo.textContent='x'+m+' XP';bo.classList.toggle('on',m>1);
   for(const[id,lv]of[['puTrail',2],['puBe',3],['puHalf',5]]){const el=$('#'+id),lk=L<lv;el.classList.toggle('lock',lk);el.querySelector('input').disabled=lk;if(lk)el.querySelector('input').checked=false;el.querySelector('small').textContent=lk?'LV '+lv:'Ready'}
   $('#bal').textContent=usd(S.bal);
-  if(GAME.more)GAME.more();
+  if(GAME.more)GAME.more();if(GAME.more2)GAME.more2();
 }
 function riskTx(){const sl=+$('#slIn').value||0,tp=+$('#tpIn').value||0,r=size*lev*sl,el=$('#riskTx'),lq=90/lev,past=lev>1&&sl>=lq;
   el.className=sl&&r<=2&&!past?'':'bad';el.innerHTML=(sl?`Risk <b>${r.toFixed(2)}%</b> of balance · Reward <b>${tp?(tp/sl).toFixed(1)+' : 1':'none'}</b>`:'<b>No shield.</b> Set a stop to earn XP.')+(lev>1?`<br>Liquidation if price moves <b>${lq<.1?lq.toFixed(3):lq.toFixed(2)}%</b> against you${past?'. <b>Your shield sits past it</b>':''}`:'')}
@@ -852,9 +873,9 @@ function close(reason){
   const P=S.pos;if(!P)return;const p=reason==='stop'?P.sl:reason==='target'?P.tp:reason==='liq'?P.liq:priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that symbol to close it');return}
   let pnl=P.side*(p-P.entry)*P.qty-p*P.qty*FEE;if(reason==='liq')pnl=-P.margin*(P.qty/P.q0)-P.realized;S.bal+=pnl;
   const total=P.realized+pnl-P.fee,pct=total/(P.entry*P.q0)*100;
-  S.pos=null;S.hist.unshift({s:P.s,side:P.side,total,pct,reason,plan:P.plan,t:Date.now()});S.hist.length=Math.min(S.hist.length,60);
+  S.pos=null;S.hist.unshift({s:P.s,side:P.side,total,pct,reason,plan:P.plan,lev:P.lev||1,t:Date.now()});S.hist.length=Math.min(S.hist.length,60);
   if(P.plan)S.planClosed++;if(total>0){qev('green');master(P.lev)}arenaEnd(reason==='target'||(reason==='manual'&&total>0)?'win':reason==='stop'?'stop':reason==='liq'?'liq':'lose');
-  if(reason==='liq'){S.liqs++;rekt('Liquidated',P.lev+'x '+P.s+' · '+sgn(total))}else toast(sgn(total),total>=0?'up':'dn',(reason==='target'?'Target hit':reason==='stop'?'Shield hit':'Closed')+' · '+P.s);
+  if(reason==='liq'){S.liqs++;rekt('K.O.!',P.lev+'x '+P.s+' · '+sgn(total))}else toast(sgn(total),total>=0?'up':'dn',(reason==='target'?'Target hit':reason==='stop'?'Shield hit':'Closed')+' · '+P.s);
   if(reason==='target'){S.tpRow++;tune([523,659,784,1047]);qev('target');if(P.plan)setTimeout(()=>xp(30,'Target hit, plan executed','up'),500);if(S.tpRow>=3)badge('sniper')}
   else if(reason==='stop'){S.tpRow=0;tune([330,262,196]);if(P.plan){S.stops++;qev('stopok');setTimeout(()=>xp(15,'Stuck to the plan'),500);if(S.stops>=5)badge('iron')}}
   else if(reason==='liq'){S.tpRow=0}else{S.tpRow=0;tune([440,330]);if(P.plan&&total>0)setTimeout(()=>xp(8,'Profit locked','up'),500)}
@@ -898,8 +919,8 @@ function stats(){
   <h4>Stats</h4><div class="sg">${cells.map(c=>`<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
   <h4>Armory</h4><div class="arm">${WEP.map((w,i)=>`<div><img src="${px(w[2])}" alt=""><b>${w[1]}</b><span>${w[0]}x${WEP[i+1]?' to '+(WEP[i+1][0]-1)+'x':' and up'}</span><span>${(S.mastery||{})[w[1]]||0} wins</span></div>`).join('')}<div><img src="${heroURI()}" alt=""><b>Armor</b><span>${RANKS[S.rank][0]} armor</span><span>Changes color each rank</span></div></div>
   <h4>Badges</h4><div class="bg">${Object.entries(BADGES).map(([k,b])=>`<div class="${S.badges[k]?'got':''}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div>
-  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Every trade is a fight. Going long battles the Bear, going short battles the Bull. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
-  <h4>Recent trades</h4>${h.length?`<table id="hist">${h.slice(0,10).map(x=>`<tr><td>${esc(x.s)}</td><td>${x.side>0?'Long':'Short'}</td><td>${x.reason==='target'?'Target':x.reason==='stop'?'Shield':'Manual'}</td><td class="${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</td><td>${x.plan?'On plan':'Off plan'}</td></tr>`).join('')}</table>`:'<p class="k">No trades yet. Set a shield and hit Long or Short.</p>'}`;
+  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Going long battles the Bear, going short battles the Bull. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
+  <h4>Recent trades</h4>${h.length?`<table id="hist">${h.slice(0,10).map(x=>`<tr><td>${esc(x.s)}</td><td>${x.side>0?'Long':'Short'}</td><td>${({target:'Target',stop:'Shield',liq:'K.O.',boost:'Boost'})[x.reason]||'Manual'}</td><td class="${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</td><td>${x.plan?'On plan':'Off plan'}</td></tr>`).join('')}</table>`:'<p class="k">No trades yet. Set a shield and hit Long or Short.</p>'}`;
 }
 let armed=false;
 $('#statsBtn').addEventListener('click',()=>{stats();armed=false;$('#resetAcct').textContent='Start over with $10,000';$('#stats').hidden=false});
@@ -956,7 +977,7 @@ function qev(id,key){const Q=quests();for(const it of Q.items){if(it.id!==id||it
 setInterval(()=>{if(!document.hidden)qev('watch')},15000);
 $('#tf').addEventListener('click',e=>{const b=e.target.closest('button');if(b)qev('tfs',b.dataset.tf)});
 // ranks
-const RANKS=[['Rookie',[]],['Trader',[['Reach level 3',()=>lvl(S.xp)>=3],['Close 5 on-plan trades',()=>S.planClosed>=5]]],['Pro',[['Reach level 6',()=>lvl(S.xp)>=6],['Win 50% or more of 10+ trades',()=>S.hist.length>=10&&S.hist.filter(x=>x.total>0).length/S.hist.length>=.5],['Earn 3 badges',()=>Object.keys(S.badges).length>=3]]],['Elite',[['Reach level 10',()=>lvl(S.xp)>=10],['Hit a 10-trade discipline streak',()=>S.best>=10],['Grow the account 10%',()=>S.bal>=S.start*1.1]]],['Legend',[['Reach level 15',()=>lvl(S.xp)>=15],['Earn every badge',()=>Object.keys(S.badges).length>=Object.keys(BADGES).length],['Grow the account 25%',()=>S.bal>=S.start*1.25]]]];
+const RANKS=[['Rookie',[]],['Trader',[['Reach level 3',()=>lvl(S.xp)>=3],['Close 5 on-plan trades',()=>S.planClosed>=5]]],['Pro',[['Reach level 6',()=>lvl(S.xp)>=6],['Win 50% or more of 10+ trades',()=>(h=>h.length>=10&&h.filter(x=>x.total>0).length/h.length>=.5)(S.hist.filter(x=>!x.boost))],['Earn 3 badges',()=>Object.keys(S.badges).length>=3]]],['Elite',[['Reach level 10',()=>lvl(S.xp)>=10],['Hit a 10-trade discipline streak',()=>S.best>=10],['Grow the account 10%',()=>S.bal>=S.start*1.1]]],['Legend',[['Reach level 15',()=>lvl(S.xp)>=15],['Earn every badge',()=>Object.keys(S.badges).length>=Object.keys(BADGES).length],['Grow the account 25%',()=>S.bal>=S.start*1.25]]]];
 function rankCheck(){while(S.rank<RANKS.length-1&&RANKS[S.rank+1][1].every(g=>g[1]())){S.rank++;S.tokens+=2;persist();const r=RANKS[S.rank][0];setTimeout(()=>{toast('Rank up: '+r,'lv','+2 boost tokens');tune([392,523,659,784,1047,1319])},1600)}}
 // boost mode
 let bLev=500,bDur=60;
@@ -973,8 +994,8 @@ function startBoost(side){
 }
 $('#pumpBtn').addEventListener('click',()=>startBoost(1));$('#dumpBtn').addEventListener('click',()=>startBoost(-1));
 function endBoost(why){const B=S.boost;if(!B)return;const p=priceOf(B.s);let pnl=why==='liq'?-B.margin:B.side*((isFinite(p)?p:B.entry)-B.entry)*B.qty;pnl=Math.max(pnl,-B.margin);
-  S.bal+=pnl;S.boost=null;if(pnl>0)master(B.lev);arenaEnd(why==='liq'?'liq':pnl>0?'win':'lose');const x=(B.margin+pnl)/B.margin;
-  if(why==='liq'){S.liqs=(S.liqs||0)+1;rekt('Liquidated','Boost '+B.lev+'x blew up · '+sgn(pnl))}
+  S.bal+=pnl;S.boost=null;S.hist.unshift({s:B.s,side:B.side,total:pnl-B.margin*.01,pct:pnl/B.margin*100,reason:why==='liq'?'liq':'boost',plan:false,boost:true,lev:B.lev,t:Date.now()});S.hist.length=Math.min(S.hist.length,60);if(pnl>0)master(B.lev);arenaEnd(why==='liq'?'liq':pnl>0?'win':'lose');const x=(B.margin+pnl)/B.margin;
+  if(why==='liq'){S.liqs=(S.liqs||0)+1;rekt('K.O.!','Boost '+B.lev+'x blew up · '+sgn(pnl))}
   else{qev('survive');if(pnl>0){toast('x'+x.toFixed(2)+' boost win','lv',sgn(pnl)+' · '+B.s);tune([523,659,784,1047,1319,1568])}else{toast('Boost over','dn',sgn(pnl)+' · survived')}}
   persist();hud();boostLive();req()}
 function boostLive(p){const B=S.boost,el=$('#boostLive');$('#boostBtn').disabled=!!B;if(!B){el.hidden=true;return}
@@ -1009,19 +1030,21 @@ function arena(){
   const T=B?{s:B.s,side:B.side,entry:B.entry,lev:B.lev,boss:1,id:'b'+B.end}:P?{s:P.s,side:P.side,entry:P.entry,lev:P.lev||1,tp:P.tp,sl:P.sl,liq:P.liq,id:'p'+P.t}:null;
   if(!T){el.hidden=true;AR.id='';return}
   const p=priceOf(T.s);if(!isFinite(p))return;
-  if(AR.id!==T.id){AR.id=T.id;AR.last=p;el.hidden=false;el.className=T.boss?'boss':'';const w=wep(T.lev);
+  if(AR.id!==T.id){AR.id=T.id;AR.last=p;AR.hh=NaN;AR.fh=NaN;el.hidden=false;el.className=T.boss?'boss':'';const w=wep(T.lev);
     $('#imgFoe').src=px(T.side>0?'bear':'bull');$('#imgHero').src=heroURI();$('#imgWep').src=px(w[2]);$('#imgWep').style.visibility='';
     $('#nmFoe').textContent=(T.boss?'Boss ':'')+(T.side>0?'Bear':'Bull');$('#nmHero').textContent=w[1];$('#arenaMsg').textContent=T.boss?'Boss fight':(T.side>0?'A bear appears':'A bull appears')}
   let foe,hero;const mv=p-T.entry;
   if(B){const pnl=Math.max(-B.margin,B.side*mv*B.qty);foe=1-Math.max(0,pnl)/B.margin;hero=1+Math.min(0,pnl)/(B.margin*.9)}
-  else{foe=T.tp!=null?1-mv/(T.tp-T.entry):1-T.side*mv/T.entry/.04;const st0=T.sl!=null?T.sl:T.liq;hero=st0!=null?1-mv/(st0-T.entry):1+Math.min(0,T.side*mv/T.entry)/.1}
-  $('#hpFoe').style.width=cl01(foe)*100+'%';$('#hpHero').style.width=cl01(hero)*100+'%';
+  else{foe=T.tp!=null?1-mv/(T.tp-T.entry):1-T.side*mv/T.entry/.04;const st0=T.liq!=null?T.liq:T.sl;hero=st0!=null?1-mv/(st0-T.entry):1+Math.min(0,T.side*mv/T.entry)/.1}
+  const sm=$('#shMark');if(!B&&T.sl!=null&&T.liq!=null){const f=cl01(1-(T.sl-T.entry)/(T.liq-T.entry));sm.hidden=false;sm.style.left='calc('+f*100+'% - 1px)'}else sm.hidden=true;
+  foe=cl01(foe);hero=cl01(hero);$('#hpFoe').style.width=foe*100+'%';$('#hpHero').style.width=hero*100+'%';$('#hpFoeN').textContent='HP '+Math.round(foe*100);$('#hpHeroN').textContent='HP '+Math.round(hero*100);$('#fHero').classList.toggle('low',hero<.25);
+  if(isFinite(AR.hh)){dpop('#fHero',(hero-AR.hh)*100,hero<AR.hh?'var(--dn)':'var(--up)');dpop('#fFoe',(foe-AR.fh)*100,foe<AR.fh?'var(--up)':'var(--dn)')}AR.hh=hero;AR.fh=foe;
   const d=T.side*(p-AR.last);if(d>0)anim('#fFoe','dmg');else if(d<0)anim('#fHero','hit');AR.last=p;
 }
 function arenaEnd(kind){const el=$('#arena');if(el.hidden)return;AR.until=Date.now()+2800;AR.id='';
   const m=$('#arenaMsg');
-  if(kind==='win'){$('#imgFoe').src=px('coin');m.textContent='Victory! Loot dropped';el.className='win';$('#hpFoe').style.width='0%'}
-  else if(kind==='liq'){$('#imgHero').src=px('skull');$('#imgWep').style.visibility='hidden';m.textContent='Rekt';el.className='lose';$('#hpHero').style.width='0%'}
+  if(kind==='win'){$('#imgFoe').src=px('coin');m.textContent='Victory! Loot dropped';el.className='win';$('#hpFoe').style.width='0%';$('#hpFoeN').textContent='HP 0'}
+  else if(kind==='liq'){$('#imgHero').src=px('skull');$('#imgWep').style.visibility='hidden';m.textContent='K.O.!';el.className='lose';$('#hpHero').style.width='0%';$('#hpHeroN').textContent='HP 0'}
   else if(kind==='stop'){$('#imgHero').src=px('shield');$('#imgWep').style.visibility='hidden';m.textContent='Shield held. Retreat';el.className='retreat'}
   else{m.textContent=kind==='lose'?'Fled the fight':'Draw';el.className='retreat'}
   setTimeout(()=>{if(Date.now()>=AR.until){AR.until=0;arena()}},2900)}
@@ -1029,7 +1052,16 @@ const master=(l)=>{const w=wep(l||1)[1];S.mastery=S.mastery||{};S.mastery[w]=(S.
 setInterval(arena,500);
 wepLine();
 GAME.more=()=>{rankCheck();$('#hudHero').src=heroURI();const r=S.rank;$('#rank').innerHTML=`<span class="chev">${'<i></i>'.repeat(r+1)}</span>${RANKS[r][0]}`;$('#tok').textContent=S.tokens+' tokens';const Q=quests();$('#statsBtn').textContent='Profile · Quests '+Q.items.filter(i=>i.done).length+'/3'};
-hud();riskTx();posBox();boostLive();
+
+// ===== recent trades + hp pops =====
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
+function recent(){const h=S.hist,w=h.filter(x=>x.total>0).length;$('#wlr').innerHTML=h.length?`<span class="upc">W ${w}</span> · <span class="dnc">L ${h.length-w}</span>`:'';
+  $('#rec').innerHTML=h.length?h.slice(0,6).map(x=>{const ic=x.reason==='liq'?'skull':x.total>0?'coin':x.reason==='stop'?'shield':(x.side>0?'bear':'bull');const rs={target:'Target',stop:'Shield',liq:'K.O.',boost:'Boost',manual:'Closed'}[x.reason]||'Closed';
+    return `<div class="tr"><img src="${px(ic)}" alt=""><div>${esc(x.s)} ${x.side>0?'Long':'Short'}${x.lev>1?' '+x.lev+'x':''}<small>${rs} · ${ago(x.t)}</small></div><span class="pl ${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</span></div>`}).join(''):'<p>No trades yet. Your wins and losses show up here.</p>'}
+$('#allBtn').addEventListener('click',()=>$('#statsBtn').click());
+setInterval(recent,30000);
+function dpop(sel,v,col){if(Math.abs(v)<1)return;const e=document.createElement('span');e.className='dpop';e.style.color=col;e.textContent=(v>0?'+':'')+Math.round(v);$(sel).append(e);setTimeout(()=>e.remove(),950)}
+GAME.more2=recent;hud();riskTx();posBox();boostLive();recent();
 }
 {const b=$('#skinBtn'),set=k=>{document.documentElement.dataset.skin=k;b.textContent=k==='dark'?'Dark':'Arcade';try{localStorage.setItem('wick:skin',k)}catch(e){}};set(document.documentElement.dataset.skin||'dark');b.addEventListener('click',()=>set(document.documentElement.dataset.skin==='dark'?'arcade':'dark'))}
 readColors();
