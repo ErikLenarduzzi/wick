@@ -1042,7 +1042,7 @@ function close(reason){
   const P=S.pos;if(!P)return;const p=reason==='stop'?P.sl:reason==='target'?P.tp:reason==='liq'?P.liq:priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that symbol to close it');return}
   let pnl=P.side*(p-P.entry)*P.qty-p*P.qty*FEE;if(reason==='liq')pnl=-P.margin*(P.qty/P.q0);S.bal+=pnl;
   const total=P.realized+pnl-P.fee,pct=total/(P.entry*P.q0)*100;
-  S.pos=null;S.hist.unshift({s:P.s,side:P.side,total,pct,reason,plan:P.plan,lev:P.lev||1,t:Date.now()});S.hist.length=Math.min(S.hist.length,60);
+  S.pos=null;S.hist.unshift({s:P.s,side:P.side,total,pct,reason,plan:P.plan,lev:P.lev||1,t:Date.now(),t0:P.t,entry:P.entry,exit:p});S.hist.length=Math.min(S.hist.length,60);
   if(P.plan)S.planClosed++;if(total>0){qev('green');master(P.lev)}arenaEnd(reason==='target'||(reason==='manual'&&total>0)?'win':reason==='stop'?'stop':reason==='liq'?'liq':'lose');
   if(reason==='liq'){S.liqs++;rekt('K.O.!',P.lev+'x '+P.s+' · '+sgn(total))}else toast(sgn(total),total>=0?'up':'dn',(reason==='target'?'Target hit':reason==='stop'?'Shield hit':'Closed')+' · '+P.s);
   if(reason==='target'){S.tpRow++;tune([523,659,784,1047]);qev('target');if(P.plan)setTimeout(()=>xp(30,'Target hit, plan executed','up'),500);if(S.tpRow>=3)badge('sniper')}
@@ -1088,7 +1088,7 @@ function stats(){
   <h4>Stats</h4><div class="sg">${cells.map(c=>`<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
   <h4>Armory</h4><div class="arm">${WEP.map((w,i)=>`<div><img src="${px(w[2])}" alt=""><b>${w[1]}</b><span>${w[0]}x${WEP[i+1]?' to '+(WEP[i+1][0]-1)+'x':' and up'}</span><span>${(S.mastery||{})[w[1]]||0} wins</span></div>`).join('')}<div><img src="${heroURI()}" alt=""><b>Armor</b><span>${RANKS[S.rank][0]} armor</span><span>Changes color each rank</span></div></div>
   <h4>Badges</h4><div class="bg">${Object.entries(BADGES).map(([k,b])=>`<div class="${S.badges[k]?'got':''}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div>
-  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Big coins have their own monster (golem, wraith, slime, pup, drake), other coins send a Bear when you go long and a Bull when you go short. Each day one coin is the daily boss: win 3 hits on it for +150 XP and 2 boost tokens. Replay trades are practice and earn nothing. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
+  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your past trades on a coin show on its chart: a triangle where you opened (up for long, down for short) and a square where you closed, green for a win and pink for a loss. Turn on Labels to see the profit or loss</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Big coins have their own monster (golem, wraith, slime, pup, drake), other coins send a Bear when you go long and a Bull when you go short. Each day one coin is the daily boss: win 3 hits on it for +150 XP and 2 boost tokens. Replay trades are practice and earn nothing. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
   <h4>Recent trades</h4>${h.length?`<table id="hist">${h.slice(0,10).map(x=>`<tr><td>${esc(x.s)}</td><td>${x.side>0?'Long':'Short'}</td><td>${({target:'Target',stop:'Shield',liq:'K.O.',boost:'Boost'})[x.reason]||'Manual'}</td><td class="${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</td><td>${x.plan?'On plan':'Off plan'}</td></tr>`).join('')}</table>`:'<p class="k">No trades yet. Set a shield and hit Long or Short.</p>'}`;
 }
 let armed=false;
@@ -1114,6 +1114,15 @@ GAME.draw=(X,Y,n,pw,lc)=>{
     if(last.l<ml&&FX.loT!==last.t){FX.loT=last.t;st.on.lbl&&toast('New low','dn','Lowest in 100 candles');tune([262,196])}
     if(FX.rsi<70&&rsi>=70)st.on.lbl&&toast('Overheated','dn','RSI above 70');if(FX.rsi>30&&rsi<=30)st.on.lbl&&toast('Oversold','up','RSI below 30');FX.rsi=rsi;
   }
+  // past trades on this coin
+  if(S.hist.length&&bars.length){const t0=bars[0].t;ctx.lineWidth=1.2;ctx.font='600 11px "Chakra Petch",system-ui,sans-serif';ctx.textBaseline='middle';
+    for(const h of S.hist){if(h.s!==st.sym.s||h.entry==null||!h.t0)continue;const ta=h.t0/1000,tb=h.t/1000;if(tb<t0)continue;
+      const xa=t2x(Math.floor(ta/st.tf)*st.tf),xb=t2x(Math.floor(tb/st.tf)*st.tf),ya=Y(h.entry),yb=Y(h.exit),col=h.total>0?C.up:C.dn;if(xb<-20||xa>pw+20)continue;
+      ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(xa,ya);ctx.lineTo(xb,yb);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      ctx.fillStyle=h.side>0?C.up:C.dn;ctx.beginPath();if(h.side>0){ctx.moveTo(xa,ya-1);ctx.lineTo(xa-6,ya+9);ctx.lineTo(xa+6,ya+9)}else{ctx.moveTo(xa,ya+1);ctx.lineTo(xa-6,ya-9);ctx.lineTo(xa+6,ya-9)}ctx.closePath();ctx.fill();ctx.strokeStyle='#120a22';ctx.stroke();
+      ctx.fillStyle=col;ctx.fillRect(xb-4,yb-4,8,8);ctx.strokeStyle='#120a22';ctx.strokeRect(xb-4,yb-4,8,8);
+      if(st.on.lbl){ctx.fillStyle=col;ctx.textAlign='left';ctx.fillText(sgn(h.total),xb+8,yb)}}
+    ctx.lineWidth=1}
   // position
   const P=S.pos;
   if(P&&P.s===st.sym.s){const ye=Y(P.entry);
@@ -1163,7 +1172,7 @@ function startBoost(side){
 }
 $('#pumpBtn').addEventListener('click',()=>startBoost(1));$('#dumpBtn').addEventListener('click',()=>startBoost(-1));
 function endBoost(why){const B=S.boost;if(!B)return;const p=priceOf(B.s);let pnl=why==='liq'?-B.margin:B.side*((isFinite(p)?p:B.entry)-B.entry)*B.qty;pnl=Math.max(pnl,-B.margin);
-  S.bal+=pnl;S.boost=null;S.hist.unshift({s:B.s,side:B.side,total:pnl-B.margin*.01,pct:pnl/B.margin*100,reason:why==='liq'?'liq':'boost',plan:false,boost:true,lev:B.lev,t:Date.now()});S.hist.length=Math.min(S.hist.length,60);if(pnl>0)master(B.lev);arenaEnd(why==='liq'?'liq':pnl>0?'win':'lose');const x=(B.margin+pnl)/B.margin;
+  S.bal+=pnl;S.boost=null;S.hist.unshift({s:B.s,side:B.side,total:pnl-B.margin*.01,pct:pnl/B.margin*100,reason:why==='liq'?'liq':'boost',plan:false,boost:true,lev:B.lev,t:Date.now(),t0:B.end-B.dur*1000,entry:B.entry,exit:why==='liq'?B.liq:(isFinite(p)?p:B.entry)});S.hist.length=Math.min(S.hist.length,60);if(pnl>0)master(B.lev);arenaEnd(why==='liq'?'liq':pnl>0?'win':'lose');const x=(B.margin+pnl)/B.margin;
   if(why==='liq'){S.liqs=(S.liqs||0)+1;rekt('K.O.!','Boost '+B.lev+'x blew up · '+sgn(pnl))}
   else{qev('survive');if(pnl>0){toast('x'+x.toFixed(2)+' boost win','lv',sgn(pnl)+' · '+B.s);tune([523,659,784,1047,1319,1568])}else{toast('Boost over','dn',sgn(pnl)+' · survived')}}
   persist();hud();boostLive();req()}
