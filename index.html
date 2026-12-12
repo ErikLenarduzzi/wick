@@ -507,7 +507,7 @@ async function load(m,tf){
 }
 function stream(my){
   const ws=new WebSocket(`${WSB}/ws/${st.sym.s.toLowerCase()}@kline_${IV[st.tf]}`);kws=ws;
-  ws.onopen=()=>{retry=0;note('Live · Binance',true)};
+  ws.onopen=()=>{const was=retry>0;retry=0;note('Live · Binance',true);if(was)fetchK(st.sym.s,st.tf).then(b=>{if(my!==tok||!b.length)return;const t0=b[0].t,keep=bars.filter(x=>x.t<t0),n0=bars.length;bars=keep.concat(b);view.end+=bars.length-n0;calc();req()}).catch(()=>{})};
   ws.onmessage=e=>{if(my!==tok)return;const k=JSON.parse(e.data).k;if(!k)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},n=bars.length,last=bars[n-1];
     if(last&&last.t===b.t)bars[n-1]=b;else if(!last||b.t>last.t){const follow=view.end>=n-1;bars.push(b);if(follow)view.end+=1}
     calc();req()};
