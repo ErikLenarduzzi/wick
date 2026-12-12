@@ -128,6 +128,7 @@ aside h2{font-family:var(--px);font-weight:400;display:flex;justify-content:spac
 .go .long{background:var(--up);color:#120a22}.go .short{background:var(--dn);color:#120a22}
 .go button:hover{filter:brightness(1.15)}
 #posBox{border:2px solid var(--line);padding:8px 10px;display:grid;gap:4px;font-size:14px}
+#posInfo{display:grid;gap:4px}
 #posBox .r{display:flex;justify-content:space-between;gap:8px}
 #posBox .pl{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 #posBox button{justify-content:center;font-family:var(--px);font-size:13px;min-height:36px}
@@ -911,13 +912,12 @@ function posBox(p){
   const P=S.pos,box=$('#posBox');let eq=S.bal;
   if(!P){box.hidden=true;$('#eq').textContent=usd(eq);$('#eq').className='';return}
   p=p??priceOf(P.s);const u=isFinite(p)?P.side*(p-P.entry)*P.qty:0;eq+=u;
-  box.hidden=false;
-  box.innerHTML=`<div class="r"><b>${P.side>0?'Long':'Short'} ${esc(P.s)}</b><span class="k">${P.plan?'On plan':'Off plan'}</span></div>
+  box.hidden=false;if(!$('#posInfo'))box.innerHTML='<div id="posInfo"></div><button id="closeBtn">Close trade</button>';
+  $('#posInfo').innerHTML=`<div class="r"><b>${P.side>0?'Long':'Short'} ${esc(P.s)}</b><span class="k">${P.plan?'On plan':'Off plan'}</span></div>
   <div class="r"><span class="pl ${u>=0?'upc':'dnc'}">${sgn(u)}</span><span>${isFinite(p)?fmt(p):'Price paused'}</span></div>
   <div class="r"><span class="k">Entry</span><span>${fmt(P.entry)}</span></div>
   <div class="r"><span class="k">Shield</span><span class="dnc">${P.sl!=null?fmt(P.sl):'None'}</span></div>
-  ${P.lev>1?`<div class="r"><span class="k">Leverage</span><span>${P.lev}x</span></div><div class="r"><span class="k">Liquidation</span><span class="dnc"><b>${fmt(P.liq)}</b></span></div>`:''}<div class="r"><span class="k">Target</span><span class="upc">${P.tp!=null?fmt(P.tp):'None'}</span></div>
-  <button id="closeBtn">Close trade</button>`;
+  ${P.lev>1?`<div class="r"><span class="k">Leverage</span><span>${P.lev}x</span></div><div class="r"><span class="k">Liquidation</span><span class="dnc"><b>${fmt(P.liq)}</b></span></div>`:''}<div class="r"><span class="k">Target</span><span class="upc">${P.tp!=null?fmt(P.tp):'None'}</span></div>`;
   $('#eq').textContent=usd(eq);$('#eq').className=u>=0?'upc':'dnc';
 }
 $('#posBox').addEventListener('click',e=>{if(e.target.id==='closeBtn')close('manual')});
@@ -1016,10 +1016,9 @@ function endBoost(why){const B=S.boost;if(!B)return;const p=priceOf(B.s);let pnl
 function boostLive(p){const B=S.boost,el=$('#boostLive');$('#boostBtn').disabled=!!B;if(!B){el.hidden=true;return}
   p=p??priceOf(B.s);const pnl=isFinite(p)?Math.max(-B.margin,B.side*(p-B.entry)*B.qty):0,x=(B.margin+pnl)/B.margin,left=Math.max(0,Math.ceil((B.end-Date.now())/1000));
   const hp=Math.max(0,Math.min(1,1+pnl/(B.margin*.9)));
-  el.hidden=false;el.innerHTML=`<div class="bl-top"><span class="bl-x ${pnl>=0?'upc':'dnc'}">x${x.toFixed(2)}</span><span class="bl-t">${left}s</span></div>
+  el.hidden=false;if(!$('#blInfo'))el.innerHTML='<div id="blInfo" style="display:grid;gap:8px"></div><button id="cashBtn">Cash out now</button>';$('#blInfo').innerHTML=`<div class="bl-top"><span class="bl-x ${pnl>=0?'upc':'dnc'}">x${x.toFixed(2)}</span><span class="bl-t">${left}s</span></div>
   <div class="r" style="display:flex;justify-content:space-between"><span class="k">${B.side>0?'Pump':'Dump'} ${esc(B.s)} ${B.lev}x</span><span class="${pnl>=0?'upc':'dnc'}">${sgn(pnl)}</span></div>
-  <div class="hp ${hp<.35?'low':''}"><i style="width:${hp*100}%"></i></div><div class="k" style="font-size:13px">Liquidation at ${fmt(B.liq)}</div>
-  <button id="cashBtn">Cash out now</button>`}
+  <div class="hp ${hp<.35?'low':''}"><i style="width:${hp*100}%"></i></div><div class="k" style="font-size:13px">Liquidation at ${fmt(B.liq)}</div>`}
 $('#boostLive').addEventListener('click',e=>{if(e.target.id==='cashBtn')endBoost('cash')});
 function checkBoost(){const B=S.boost;if(!B)return;const p=priceOf(B.s);if(isFinite(p)&&B.side*(p-B.liq)<=0)return endBoost('liq');if(Date.now()>=B.end)return endBoost('time');boostLive(p)}
 setInterval(checkBoost,250);
