@@ -513,7 +513,7 @@ async function load(m,tf){
   if(m.csv){calc();reset();ui();return}
   ui();note('Loading '+m.s+'…',false);noMore=false;
   try{const b=await fetchK(m.s,tf);if(my!==tok)return;if(!b.length)throw new Error('No data for that pair.');bars=b;calc();reset();ui();save();stream(my)}
-  catch(e){if(my!==tok)return;note('Could not load',false);$('#legend').innerHTML=`<div class="row dnc"><b>${esc(m.s)}:</b>&nbsp;${esc(e.message==='Failed to fetch'?'No connection to Binance. Check your internet, or the feed may be blocked where you are.':e.message)}</div>`}
+  catch(e){if(my!==tok)return;note('Could not load',false);$('#legend').innerHTML=`<div class="row dnc"><b>${esc(m.s)}:</b>&nbsp;${esc(e.message==='Failed to fetch'?'Can\'t reach the live price feed. If you opened this inside Claude, download the file and open it in your browser instead. Otherwise check your internet and tap the status in the top-right to retry.':e.message)}</div>`}
 }
 function stream(my){
   const ws=new WebSocket(`${WSB}/ws/${st.sym.s.toLowerCase()}@kline_${IV[st.tf]}`);kws=ws;
