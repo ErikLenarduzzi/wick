@@ -285,6 +285,67 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #repBar button{min-height:34px;padding:0 10px;font-size:13px}
 #bossCard{height:auto;min-height:0;white-space:normal;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:2px solid var(--gold);background:rgb(255 201 60/.06);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
 #bossCard img{width:40px;height:40px;image-rendering:pixelated}
+
+.tip{display:inline-grid;place-items:center;width:17px;height:17px;min-height:0!important;padding:0!important;margin-left:5px;border-radius:50%;font:700 11px system-ui,sans-serif!important;border:1px solid var(--mute);color:var(--mute);background:transparent;cursor:help;vertical-align:middle;letter-spacing:0}
+.tip:hover,.tip:focus-visible{color:var(--gold);border-color:var(--gold)}
+#tipBox{position:fixed;z-index:95;max-width:280px;background:var(--bg);border:2px solid var(--gold);padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 30px rgb(0 0 0/.6)}
+.golbl{margin:4px 0;font-size:12px;color:var(--mute)}
+#tutAgain{font-family:var(--px);font-size:13px;margin:16px 8px 0 0}
+#tut{position:fixed;inset:0;z-index:96;background:rgb(8 4 16/.25);pointer-events:none;display:grid;place-items:end center;padding:20px}
+#tut .tb{pointer-events:auto;box-shadow:0 10px 40px rgb(0 0 0/.7);max-width:420px;width:100%;background:var(--bg);border:2px solid var(--gold);padding:16px 18px;margin-bottom:40px}
+#tut .tb b{display:block;font-family:var(--px);font-weight:400;color:var(--gold);font-size:16px;margin-bottom:6px}#tut .tb p{margin:0 0 12px;line-height:1.5}
+#tut .tb div{display:flex;gap:8px;align-items:center}#tut .tb div span{flex:1;color:var(--mute);font-size:12px}#tut button{font-family:var(--px);font-size:12px}
+.tutHi{outline:3px solid var(--gold)!important;outline-offset:3px}
+@media (min-width:900px){#tut{place-items:center}}
+#hudPet{width:26px;height:26px;image-rendering:pixelated;margin-left:-4px}#hudPet[src=""]{display:none}
+#adv{display:grid;gap:6px;margin:8px 0}
+#adv .ac{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);padding:6px 8px;background:rgb(255 255 255/.02)}
+#adv .ac img{width:28px;height:28px;image-rendering:pixelated}
+#adv .ac b{font-family:var(--px);font-weight:400;font-size:12px;color:var(--gold);display:block}
+#adv .ac small{display:block;color:var(--mute);font-size:12px;line-height:1.3;white-space:normal}
+#adv .ac button{font-family:var(--px);font-size:11px;padding:4px 8px;min-height:0}
+#adv .pips{display:flex;gap:3px;margin:3px 0}#adv .pips i{width:12px;height:7px;background:var(--line)}#adv .pips i.on{background:var(--up)}#adv .pips i.boss{background:var(--dn)}
+#adv .bar{height:6px;background:var(--line);margin-top:4px}#adv .bar i{display:block;height:100%;background:var(--gold)}
+#adv .ac.hot{border-color:var(--gold)}#adv .ac.combo b{color:var(--up)}
+.comboFx{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--px);font-size:44px;color:var(--gold);text-shadow:0 0 18px var(--gold),3px 3px 0 #120a22;pointer-events:none;z-index:30;animation:comboPop 1.3s ease-out forwards;white-space:nowrap}
+@keyframes comboPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(.9)}}
+.shake{animation:shake .35s linear}@keyframes shake{0%,100%{transform:none}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,0)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.comboFx{animation-duration:2s}}
+#loot{position:fixed;inset:0;display:grid;place-items:center;background:rgb(8 4 16/.7);z-index:90}
+#loot .lb{border:2px solid var(--gold);background:var(--bg);padding:22px 28px;text-align:center;min-width:240px}
+#loot img{width:96px;height:96px;image-rendering:pixelated;animation:chestBob .6s ease-in-out 3}
+#loot b{display:block;font-family:var(--px);font-weight:400;color:var(--gold);font-size:18px;margin:10px 0 4px}#loot span{color:var(--mute);font-size:14px}
+@keyframes chestBob{50%{transform:translateY(-8px) rotate(-4deg)}}
+#stats .pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+#stats .pass div{border:1px solid var(--line);padding:6px;font-size:12px;text-align:center;display:grid;gap:4px}
+#stats .pass div.got{border-color:var(--up);opacity:.75}#stats .pass div.ready{border-color:var(--gold)}#stats .pass div.lock{opacity:.5}
+#stats .pass em{font-style:normal;font-family:var(--px);font-size:11px;color:var(--mute)}
+#stats .pass button{font-size:11px;padding:3px 6px;min-height:0}
+#stats .petbox{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}#stats .petbox img{width:64px;height:64px;image-rendering:pixelated}
+#stats textarea.gc{width:100%;min-height:44px;font:12px ui-monospace,monospace;background:var(--bg);color:inherit;border:1px solid var(--mute);padding:6px;box-sizing:border-box;word-break:break-all}
+#stats .row2{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}#stats .row2 button{font-family:var(--px);font-size:12px}
+#sq{position:fixed;right:14px;bottom:14px;width:min(380px,calc(100vw - 20px));max-height:min(620px,calc(100vh - 90px));display:flex;flex-direction:column;background:var(--bg);border:2px solid var(--gold);z-index:80;box-shadow:0 10px 40px rgb(0 0 0/.6);font-size:13px}
+#sq[hidden],#sqPill[hidden]{display:none}
+#sq .sqhd{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}#sq .sqhd b{font-family:var(--px);font-weight:400;color:var(--gold)}#sq .sqhd .k{flex:1;font-size:11px}
+#sq .sqhd button{min-height:0;padding:2px 8px}
+#sq .sqbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 10px;background:rgb(255 255 255/.04);border-bottom:1px solid var(--line);font-size:12px}#sq .sqbar button{min-height:0;padding:2px 8px;font-size:11px}
+#sq .sqbar.warn{background:rgb(255 61 129/.18);animation:sqWarn 1s steps(2) infinite}#sq .sqbar.good{background:rgb(140 255 63/.14)}@keyframes sqWarn{50%{background:rgb(255 61 129/.05)}}
+#sq .tabs{display:flex;gap:6px;padding:8px 10px 0}#sq .tabs button{flex:1;font-family:var(--px);font-size:12px;min-height:0;padding:5px}#sq .tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#sqStage{position:relative;overflow:auto;padding:8px 10px;flex:1}#sqStage .k{margin:0 0 8px;font-size:12px}
+#sq .nodes,#sq .foes{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+#sq .node{display:grid;justify-items:center;gap:2px;padding:6px;min-height:0;height:auto;white-space:normal;text-align:center}#sq .node img{width:40px;height:40px;image-rendering:pixelated}#sq .node b{font-size:11px;font-weight:600}#sq .node small{font-size:11px;color:var(--mute)}
+#sq .act{height:6px;background:var(--line);margin-top:8px}#sq .act i{display:block;height:100%;width:0;background:var(--up)}
+#sq .bag{padding:6px 10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}#sq .bag .it b{color:var(--gold)}
+#sq>.row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px 10px}#sq>.row2 button{min-height:0;padding:4px 8px;font-size:11px}
+#sq .fight{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}#sq .fight img{width:64px;height:64px;image-rendering:pixelated}#sq .fight img.hit{animation:shake .25s}#sq .fight b{display:block;font-size:12px}
+#sq .hp{display:block;height:7px;background:var(--line);margin:4px 0}#sq .hp i{display:block;height:100%;background:var(--up)}#sq .hp.e i{background:var(--dn)}
+#sq .log{min-height:3.6em;font-size:12px;line-height:1.4;margin:8px 0}#sq .moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}#sq .moves button,#sq .row2 button{min-height:0;padding:6px;font-size:12px}
+#sq .row2{display:flex;gap:6px;flex-wrap:wrap}
+.sqpop{position:absolute;top:40%;font-family:var(--px);font-size:13px;color:var(--up);pointer-events:none;animation:sqPop 1.2s ease-out forwards;text-shadow:2px 2px 0 #120a22;white-space:nowrap}.sqpop.gold{color:var(--gold)}.sqpop.miss{color:var(--mute)}
+@keyframes sqPop{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}100%{opacity:0;transform:translateY(-50px)}}
+#sqPill{position:fixed;right:14px;bottom:14px;z-index:80;font-family:var(--px);font-size:12px;border:2px solid var(--gold);color:var(--gold);background:var(--bg);padding:8px 12px}
+@media (max-width:760px){#sq{right:0;left:0;bottom:56px;width:auto;max-height:58vh;border-width:2px 0 0}#sqPill{bottom:64px}}
+
 #bossCard b{font-family:var(--px);font-weight:400;color:var(--gold);font-size:13px;display:block}
 #bossCard small{white-space:normal;display:block;color:var(--mute);font-size:12px;line-height:1.35}
 #bossCard .bhp{display:flex;gap:3px;margin:3px 0}#bossCard .bhp i{width:14px;height:8px;background:var(--dn)}#bossCard .bhp i.x{background:var(--line)}
@@ -366,7 +427,7 @@ footer{font-size:11px}
   <div class="note" id="note"><span class="dot"></span><span id="noteTx">Simulated live prices</span></div>
 </header>
 <div id="hud">
-  <div><img id="hudHero" alt=""><span id="lv">LV 1</span><div class="xp"><i id="xpf"></i></div><span id="xpt"></span></div>
+  <div><img id="hudHero" alt=""><img id="hudPet" alt="" title="Your pet"><span id="lv">LV 1</span><div class="xp"><i id="xpf"></i></div><span id="xpt"></span></div>
   <div><small>Rank</small><span id="rank"></span></div>
   <div><small>Price</small><b id="bigp">–</b></div>
   <div><small>RSI power</small><div id="meter"></div><span id="pwt"></span></div>
@@ -392,20 +453,21 @@ footer{font-size:11px}
     <h2>Paper trade <span id="bal"></span></h2>
     <div class="in">
       <button id="bossCard" title="Switch to the boss coin"></button>
-      <div class="seg" id="ordSeg"><span class="lbl">Order</span><button data-v="market" aria-pressed="true">Market</button><button data-v="limit">Limit</button><button data-v="stop">Stop</button></div>
+      <div id="adv"></div>
+      <div class="seg" id="ordSeg"><span class="lbl">Order<button class="tip" type="button" aria-label="What is this?" data-tip="Market buys or sells right now at the current price. Limit waits for a better price. Stop waits until the price breaks past a level you pick.">?</button></span><button data-v="market" aria-pressed="true">Market</button><button data-v="limit">Limit</button><button data-v="stop">Stop</button></div>
       <label id="ordPxRow" hidden>Order price<input id="ordPx" type="number" min="0" step="any" inputmode="decimal"><small id="ordHint"></small></label>
-      <div class="seg" id="sizeSeg"><span class="lbl">Size</span><button data-v=".1">10%</button><button data-v=".25" aria-pressed="true">25%</button><button data-v=".5">50%</button><button data-v="1">100%</button></div>
-      <div class="levrow"><span class="lbl">Leverage</span><input type="range" id="levIn" min="0" max="300" value="0" aria-label="Leverage"><b id="levTx">1x</b></div>
+      <div class="seg" id="sizeSeg"><span class="lbl">Size<button class="tip" type="button" aria-label="What is this?" data-tip="How much of your paper balance goes into this trade. New to trading? Start with 10%.">?</button></span><button data-v=".1">10%</button><button data-v=".25" aria-pressed="true">25%</button><button data-v=".5">50%</button><button data-v="1">100%</button></div>
+      <div class="levrow"><span class="lbl">Leverage<button class="tip" type="button" aria-label="What is this?" data-tip="Leverage makes your trade bigger with borrowed money. At 10x, a 1% price move is a 10% gain or loss on your money. Move too far the wrong way and you get liquidated, which means you lose the whole trade. Start at 1x.">?</button></span><input type="range" id="levIn" min="0" max="300" value="0" aria-label="Leverage"><b id="levTx">1x</b></div>
       <div class="wepline"><img id="levWep" alt="" title="Your leverage picks your weapon"><span id="wepNm">Dagger</span></div>
-      <div class="two"><label>Shield (stop) %<input id="slIn" type="number" min="0" step="0.1" value="2" inputmode="decimal"></label><label>Target %<input id="tpIn" type="number" min="0" step="0.1" value="4" inputmode="decimal"></label></div>
+      <div class="two"><label>Shield (stop) %<button class="tip" type="button" aria-label="What is this?" data-tip="Your stop-loss. If the price moves against you by this %, the trade closes by itself, so a small loss can't turn into a big one. Trades with a stop and 2% risk or less earn XP.">?</button><input id="slIn" type="number" min="0" step="0.1" value="2" inputmode="decimal"></label><label>Target %<button class="tip" type="button" aria-label="What is this?" data-tip="Your take-profit. When the price moves your way by this %, the trade closes and locks in the win. A target twice as far as your stop (2:1) is a great habit.">?</button><input id="tpIn" type="number" min="0" step="0.1" value="4" inputmode="decimal"></label></div>
       <label class="pu" id="puTrail"><input type="checkbox" id="trailIn">Trailing shield<small>LV 2</small></label>
       <label class="pu" id="puBe"><input type="checkbox" id="beIn">Break-even shield<small>LV 3</small></label>
       <label class="pu" id="puHalf"><input type="checkbox" id="halfIn">Half-take at midway<small>LV 5</small></label>
       <div id="riskTx"></div>
-      <div class="go"><button class="long" id="longBtn">Long</button><button class="short" id="shortBtn">Short</button></div>
+      <p class="golbl">Long = you win if the price goes up. Short = you win if it goes down.</p><div class="go"><button class="long" id="longBtn">Long</button><button class="short" id="shortBtn">Short</button></div>
       <div id="ordList"></div>
       <div id="posBox" hidden></div>
-      <button class="boostb" id="boostBtn">Boost mode <span id="tok"></span></button>
+      <button class="boostb" id="boostBtn" title="A fast, very risky bonus round with huge leverage. Just for fun, costs a token">Boost mode <span id="tok"></span></button>
       <div id="boostPanel" hidden>
         <div class="seg" id="bLev"><span class="lbl">Lev</span><button data-v="100">100x</button><button data-v="250">250x</button><button data-v="500" aria-pressed="true">500x</button><button data-v="1000">1000x</button></div>
         <div class="seg" id="bDur"><span class="lbl">Time</span><button data-v="30">30s</button><button data-v="60" aria-pressed="true">60s</button><button data-v="180">3m</button></div>
@@ -426,7 +488,7 @@ footer{font-size:11px}
 <nav id="mnav" aria-label="Sections"><button data-go="top">Chart</button><button data-go="#trade">Trade</button><button data-go="#bookSec">Book</button><button data-go="#alertsSec">Alerts</button><button data-go="stats">Profile</button></nav>
 <div id="search" hidden><div class="panel" role="dialog" aria-label="Symbol search"><input id="q" placeholder="Search symbol or name" autocomplete="off" spellcheck="false"><div id="res"></div></div></div>
 <div id="toastsHolder"></div>
-<div id="stats" hidden><div class="panel" role="dialog" aria-label="Player stats"><h3>Player stats <button id="statsX">Close</button></h3><div id="statsBody"></div><button id="resetAcct">Start over with $10,000</button><div id="backup"><h4>Move your progress</h4><p>Your progress lives in this browser. To play on another phone or computer, copy your save code (or download the save file) here, then load it there.</p><div class="row"><button id="bkCopy">Copy save code</button><button id="bkDl">Download save file</button><button id="bkFile">Load save file</button><input id="bkIn" type="file" accept=".json,.txt,application/json,text/plain" hidden></div><textarea id="bkCode" placeholder="Paste a save code here" spellcheck="false" aria-label="Save code"></textarea><div class="row"><button id="bkLoad">Load pasted code</button></div></div></div></div>
+<div id="stats" hidden><div class="panel" role="dialog" aria-label="Player stats"><h3>Player stats <button id="statsX">Close</button></h3><div id="statsBody"></div><button id="tutAgain" type="button">Show the beginner tutorial</button><button id="resetAcct">Start over with $10,000</button><div id="backup"><h4>Move your progress</h4><p>Your progress lives in this browser. To play on another phone or computer, copy your save code (or download the save file) here, then load it there.</p><div class="row"><button id="bkCopy">Copy save code</button><button id="bkDl">Download save file</button><button id="bkFile">Load save file</button><input id="bkIn" type="file" accept=".json,.txt,application/json,text/plain" hidden></div><textarea id="bkCode" placeholder="Paste a save code here" spellcheck="false" aria-label="Save code"></textarea><div class="row"><button id="bkLoad">Load pasted code</button></div></div></div></div>
 <div id="pal"><i style="color:var(--bg)"></i><i style="color:var(--panel)"></i><i style="color:var(--ink)"></i><i style="color:var(--mute)"></i><i style="color:var(--line)"></i><i style="color:var(--grid)"></i><i style="color:var(--up)"></i><i style="color:var(--dn)"></i><i style="color:var(--cross)"></i></div>
 <script>
 {
@@ -1066,7 +1128,7 @@ const clean=o=>{if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.s!=='stri
  r.side=r.side>0?1:-1;return r};
 S.ps=(S.ps||[]).map(clean).filter(Boolean).slice(0,5);S.hist=S.hist.map(clean).filter(Boolean).slice(0,500);S.orders=Array.isArray(S.orders)?S.orders.map(clean).filter(Boolean).slice(0,50):[];
 const num=(k,d)=>{const n=Number(S[k]);S[k]=Number.isFinite(n)&&n>=0?n:d};num('gems',0);if(S.gemsInit!=null)S.gemsInit=1;
-const flat=(k,f)=>{const o=S[k],r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const x in o)if(/^[A-Za-z0-9 _\-]{1,24}$/.test(x))r[x]=f(o[x]);S[k]=r};
+const flat=(k,f)=>{const o=S[k],r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const x in o)if(/^[A-Za-z0-9 _:\-]{1,24}$/.test(x))r[x]=f(o[x]);S[k]=r};
 flat('own',v=>!!v);flat('badges',v=>!!v);flat('mastery',v=>Math.max(0,Math.floor(Number(v)||0)));
 if(S.skin!=null&&!/^[a-z]{1,12}$/.test(String(S.skin)))S.skin=null;if(S.ctheme!=null&&!/^[a-z]{1,12}$/.test(String(S.ctheme)))S.ctheme=null;
 if(S.boost){const b=clean(S.boost);S.boost=b&&['entry','lev','margin','qty','liq','end','dur'].every(k=>Number.isFinite(b[k]))?b:null}
@@ -1096,8 +1158,8 @@ function toast(t,k,sub){const el=document.createElement('div');el.className='toa
 // levels, boosts, badges
 const lvl=x=>Math.floor(Math.sqrt(x/50))+1;
 const UNL={2:'Trailing shield',3:'Break-even shield',5:'Half-take at midway'};
-const mult=()=>S.streak>=10?3:S.streak>=6?2:S.streak>=3?1.5:1;
-function xp(a,t,k){if(a<=0||REP.on)return;const L=lvl(S.xp),g=Math.round(a*mult());S.xp+=g;if(t)toast('+'+g+' XP',k||'',t);const N=lvl(S.xp);if(N>L){setTimeout(()=>{toast('Level up!','lv','Level '+N+(UNL[N]?' · Unlocked '+UNL[N]:''));tune([523,659,784,1047])},450);if(N>=5)badge('vet')}persist();hud()}
+const mult=()=>(S.streak>=10?3:S.streak>=6?2:S.streak>=3?1.5:1)*(S.potion>0?2:1);
+function xp(a,t,k){if(a<=0||REP.on)return;const L=lvl(S.xp),g=Math.round(a*mult());S.xp+=g;try{seaSP(g)}catch(e){}if(t)toast('+'+g+' XP',k||'',t);const N=lvl(S.xp);if(N>L){setTimeout(()=>{toast('Level up!','lv','Level '+N+(UNL[N]?' · Unlocked '+UNL[N]:''));tune([523,659,784,1047])},450);if(N>=5)badge('vet')}persist();hud()}
 const BADGES={first:['First blood','Close your first paper trade'],shield10:['Shield wall','Open 10 trades with a stop'],sniper:['Sniper','Hit your target 3 times in a row'],iron:['Iron will','Take 5 planned losses at your stop'],steady:['Steady hand','Reach a 10-trade discipline streak'],green:['In the green','Grow the account by 5%'],vet:['Veteran','Reach level 5'],slayer:['Boss slayer','Defeat a daily boss']};
 function badge(id){if(S.badges[id]||REP.on)return;S.badges[id]=Date.now();persist();setTimeout(()=>{toast('Badge: '+BADGES[id][0],'lv',BADGES[id][1]);tune([784,988,1175]);xp(40)},900)}
 setInterval(()=>{if(!document.hidden){S.xp+=1;persist();hud()}},15000);
@@ -1145,7 +1207,7 @@ function close(reason,P){
   if(reason==='target'){S.tpRow++;tune([523,659,784,1047]);qev('target');if(P.plan)setTimeout(()=>xp(30,'Target hit, plan executed','up'),500);if(S.tpRow>=3)badge('sniper')}
   else if(reason==='stop'){S.tpRow=0;tune([330,262,196]);if(P.plan){S.stops++;qev('stopok');setTimeout(()=>xp(15,'Stuck to the plan'),500);if(S.stops>=5)badge('iron')}}
   else if(reason==='liq'){S.tpRow=0}else{S.tpRow=0;tune([440,330]);if(P.plan&&total>0)setTimeout(()=>xp(8,'Profit locked','up'),500)}
-  badge('first');if(S.bal>=S.start*1.05)badge('green');bossHit(P,reason,total);
+  badge('first');if(S.bal>=S.start*1.05)badge('green');bossHit(P,reason,total);try{advClose(P,reason,total,pct)}catch(e){console.error(e)}
   persist();hud();posBox();req();
 }
 function check(){if(!S.ps.length)return;for(const P of S.ps.slice())check1(P);posBox();persist()}
@@ -1467,6 +1529,185 @@ GAME.repStart=()=>{REP.snap=JSON.stringify(S)};
 GAME.repEnd=()=>{if(REP.snap){const o=JSON.parse(REP.snap);for(const k of Object.keys(S))if(!(k in o))delete S[k];Object.assign(S,o);REP.snap=null}AR.id='';AR.until=0;hud();posBox();boostLive();recent();arena();req()};
 {const m3=GAME.more2;GAME.more2=()=>{m3();bossCard()}}
 bossCard();
+// ===== adventure layer: combo, loot, pets, dungeon, seasons, ghost duels =====
+{const N=(v,d)=>{v=Number(v);return Number.isFinite(v)?v:d};
+ S.combo=Math.max(0,Math.floor(N(S.combo,0)));S.bestCombo=Math.max(0,Math.floor(N(S.bestCombo,0)));S.potion=Math.max(0,Math.min(9,Math.floor(N(S.potion,0))));
+ const pt=S.pet;S.pet={n:Math.max(0,Math.floor(N(pt&&pt.n,0)))};
+ const d=S.dun;S.dun={on:!!(d&&d.on),floor:Math.max(0,Math.min(5,Math.floor(N(d&&d.floor,0)))),best:Math.max(0,Math.floor(N(d&&d.best,0))),clears:Math.max(0,Math.floor(N(d&&d.clears,0)))};
+ const se=S.sea;S.sea={id:se&&typeof se.id==='string'?se.id.slice(0,7):'',sp:Math.max(0,N(se&&se.sp,0)),got:{}};if(se&&se.got&&typeof se.got==='object')for(const k in se.got)if(/^\d{1,2}$/.test(k))S.sea.got[k]=1;
+ S.trophies=Array.isArray(S.trophies)?S.trophies.filter(x=>x&&typeof x.id==='string'&&/^\d{4}-\d{2}$/.test(x.id)).map(x=>({id:x.id,tier:Math.max(0,Math.min(20,Math.floor(N(x.tier,0))))})).slice(-24):[];
+ const du=S.duel;S.duel=du&&du.g&&typeof du.g.s==='string'&&/^[A-Za-z0-9]{2,20}$/.test(du.g.s)?{g:{s:du.g.s,side:du.g.side>0?1:-1,pct:Math.max(-100,Math.min(1000,N(du.g.pct,0))),src:du.g.src==='friend'?'friend':'you'},t0:N(du.t0,Date.now())}:null;
+ S.duels=Math.max(0,Math.floor(N(S.duels,0)));}
+Object.assign(SPR,{
+egg:["................","................","......kkkk......",".....khhhhk.....","....khhyhhhk....","....khhhhhhk....","...khhhhhyhhk...","...khyhhhhhhk...","...khhhhhhhhk...","...khhhyhhhhk...","...khhhhhhyhk...","....khhhhhhk....",".....kkkkkk.....","................","................","................"],
+pet1:["................","................","................","................",".....kk..kk.....","....kook.kook...","....koooooook...","...kowkoookwok..","...koooooooook..","...kooohhhoook..","..khkhhhhhhkhk..","..khhkhhhhkhhk..","..khhhhyhhhhhk..","...khhhhhhhhk...","....kkkkkkkk....","................"],
+pet2:["................","................","....kk....kk....","...kook..kook...","...koooooooook..","..koowkoooowkok.","..kooooooooook..","..koooohhooook..","...kooooooook...","..ckkoohhhookkc.","..cckohhhhokcc..","...kkohhhhok....","....kooooook....","....kok..kok.kkk","....kk....kkkook","...........kkkk."],
+pet3:["....kk....kk....","...kook..kook...","..kooooooooook..",".kooowkoowkoook.",".koooooooooooook","..kooohhhhoook..","pp.kooohhoook.pp","ppkkooooooookkpp",".pkoohhhhhhookp.","..kohhhhhhhhok..","..kohhhhhhhhok..","..kooohhhhoook..","...koooooooook..","...kok....kok.kk","...kk.....kkkook",".............kkk"],
+chest:["................","................","................","...kkkkkkkkkk...","..kbbbbbbbbbbk..","..kbBBBBBBBBbk..","..kbbbbbbbbbbk..","..kkkkkyykkkkk..","..kbbbbyybbbbk..","..kbBBBBBBBBbk..","..kbbbbbbbbbbk..","..kbBBBBBBBBbk..","..kbbbbbbbbbbk..","..kkkkkkkkkkkk..","................","................"],
+phantom:["................","................","......kkkk......","....kkwwwwkk....","...kwwwwwwwwk...","...kwwkwwkwwk...","..kwwwkwwkwwwk..","..kwwwwwwwwwwk..","..kwwwwkkwwwwk..","..kwwwwwwwwwwk..","..kwwwwwwwwwwk..","..kwwwwwwwwwwk..","..kwkwwkkwwkwk..","..kk.kk..kk.kk..","................","................"],
+door:["................","....kkkkkkkk....","...kBBBBBBBBk...","..kBbbbbbbbbBk..","..kBbkkkkkkbBk..","..kBbkddddkbBk..","..kBbkddddkbBk..","..kBbkddddkbBk..","..kBbkddddkbBk..","..kBbkddddyBBk..","..kBbkddddkbBk..","..kBbkddddkbBk..","..kBbkddddkbBk..","..kBbkkkkkkbBk..","..kkkkkkkkkkkk..","................"]});
+SKINS.pirate=['Treasure pirate',0,{a:'#b07a4a',A:'#4a3560',c:'#ffc93c',y:'#ff3d81'},'Rare loot chest drop',()=>!!S.own['skin:pirate']];
+SKINS.season=['Season champion',0,{a:'#8cff3f',A:'#1d7f99',c:'#ffc93c',y:'#ffc93c'},'Season pass tier 10',()=>!!S.own['skin:season']];
+CTHEMES.aurora=['Aurora',0,{up:'#8cff3f',dn:'#b05cff'},'Season pass tier 16',()=>!!S.own['theme:aurora']];
+// --- pets: grow with planned trades (stop set, small risk), win or lose
+const PETS=[[0,'Egg','egg',null],[3,'Hatchling','pet1',null],[10,'Young drake','pet2',null],[25,'Drake','pet3',null],[50,'Mythic drake','pet3',{o:'#ffc93c',p:'#3de2ff',h:'#fff6d6'}]];
+const petSt=()=>{let i=0;for(let j=0;j<PETS.length;j++)if(S.pet.n>=PETS[j][0])i=j;return i};
+const petImg=i=>px(PETS[i][2],PETS[i][3]||undefined);
+// --- loot chests
+const wrapEl=()=>document.getElementById('wrap');
+function lootRoll(rare){const r=Math.random();if(!S.own['skin:pirate']&&r<(rare?.12:.04))return['skin','Treasure pirate skin','Equip it in the Locker'];
+  if(r<.35)return['potion','XP potion','Double XP until your next planned trade closes'];if(r<.55)return['token','Boost token','+1 boost token'];const g=10+Math.floor(Math.random()*4)*5;return['gems',g+' gems','Spend them in the Locker']}
+function loot(why,rare){if(REP.on)return;const L=lootRoll(rare);if(L[0]==='skin')S.own['skin:pirate']=1;else if(L[0]==='potion')S.potion=Math.min(9,S.potion+1);else if(L[0]==='token')S.tokens++;else S.gems=(S.gems||0)+parseInt(L[1]);persist();
+  setTimeout(()=>{const o=document.createElement('div');o.id='loot';o.innerHTML=`<div class="lb"><img src="${px('chest',{b:'#8a5a2b',B:'#5a3418'})}" alt=""><b>${esc(L[1])}</b><span>${esc(why)} · ${esc(L[2])}</span></div>`;document.body.append(o);tune([523,784,1047,1568]);const end=()=>o.remove();o.addEventListener('click',end);setTimeout(end,2800);hud()},2200)}
+// --- combo
+function comboFx(n){const w=wrapEl();if(!w)return;const e=document.createElement('div');e.className='comboFx';e.textContent='COMBO x'+n;w.append(e);setTimeout(()=>e.remove(),1400);w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');setTimeout(()=>w.classList.remove('shake'),400)}
+// --- seasons (one per calendar month)
+const PASS=[['gems',10],['gems',10],['token',1],['potion',1],['chest'],['gems',15],['token',1],['gems',15],['chest'],['skin','season'],['gems',20],['potion',1],['token',1],['gems',20],['chest'],['theme','aurora'],['gems',25],['token',2],['chest'],['gems',50]];
+const SPT=150,seaId=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const seaTier=()=>Math.min(PASS.length,Math.floor(S.sea.sp/SPT));
+const passTxt=r=>r[0]==='gems'?r[1]+' gems':r[0]==='token'?r[1]+' boost token'+(r[1]>1?'s':''):r[0]==='potion'?'XP potion':r[0]==='chest'?'Loot chest':r[0]==='skin'?'Champion skin':'Aurora chart colors';
+function passGive(i,quiet){const r=PASS[i];S.sea.got[i]=1;if(r[0]==='gems')S.gems=(S.gems||0)+r[1];else if(r[0]==='token')S.tokens+=r[1];else if(r[0]==='potion')S.potion=Math.min(9,S.potion+1);else if(r[0]==='skin')S.own['skin:season']=1;else if(r[0]==='theme')S.own['theme:aurora']=1;else if(r[0]==='chest'&&!quiet)loot('Season pass');else if(r[0]==='chest')S.gems=(S.gems||0)+15;
+  persist();if(!quiet&&r[0]!=='chest'){toast('Season reward','lv',passTxt(r));tune([659,880,1175])}}
+function seaRoll(){const id=seaId();if(S.sea.id===id)return;if(S.sea.id){const t=seaTier();for(let i=0;i<t;i++)if(!S.sea.got[i])passGive(i,true);if(t>0)S.trophies.push({id:S.sea.id,tier:t});S.trophies=S.trophies.slice(-24)}S.sea={id,sp:0,got:{}};persist()}
+var seaSP=g=>{seaRoll();const t0=seaTier();S.sea.sp+=g;const t1=seaTier();if(t1>t0)setTimeout(()=>{toast('Season tier '+t1+'!','lv','Claim your reward in Profile');tune([523,784,1047])},1100)};
+seaRoll();
+// --- ghost duels
+const ghostCode=g=>'GH1.'+btoa(JSON.stringify({s:g.s,side:g.side,pct:+g.pct.toFixed(3)}));
+function ghostRead(t){t=String(t||'').trim();if(!t.startsWith('GH1.')||t.length>400)return null;try{const o=JSON.parse(atob(t.slice(4)));if(!o||typeof o.s!=='string'||!/^[A-Z0-9]{2,20}$/.test(o.s))return null;const pct=Number(o.pct);if(!Number.isFinite(pct)||pct<=0||pct>1000)return null;return{s:o.s,side:o.side>0?1:-1,pct,src:'friend'}}catch(e){return null}}
+const bestTrade=()=>S.hist.filter(x=>x.plan&&!x.boost&&x.total>0&&Number.isFinite(x.pct)).sort((a,b)=>b.pct-a.pct)[0];
+function duelStart(g){if(REP.on)return;S.duel={g,t0:Date.now()};persist();const m=SYMS.find(x=>x.s===g.s);if(m&&st.sym.s!==g.s)load(m,st.tf);toast('Ghost duel started','lv',`Beat +${g.pct.toFixed(2)}% on ${baseOf(g.s)} with a planned trade`);tune([392,523,392,659]);advRender();req()}
+const bd0=GAME.boostDraw;GAME.boostDraw=(X,Y,n,pw)=>{bd0(X,Y,n,pw);const D=S.duel;if(!D||D.g.s!==st.sym.s)return;for(const P of S.ps){if(P.s!==D.g.s||P.t<D.t0)continue;const v=P.entry*(1+P.side*D.g.pct/100),yy=Math.round(Y(v))+.5;if(!isFinite(yy))continue;
+  ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle='#e8e8ee';ctx.setLineDash([3,6]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);ctx.restore();tag(yy,'GHOST '+fmt(v),'#e8e8ee',pw);
+  const gi=new Image();gi.src=px('phantom');if(gi.complete)ctx.drawImage(gi,pw-150,yy-24,22,22)}};
+// --- what happens when a trade closes
+var advClose=(P,reason,total,pct)=>{if(REP.on||P.rep)return;const win=total>0,plan=!!P.plan;
+  if(plan){const s0=petSt();S.pet.n++;const s1=petSt();if(s1>s0)setTimeout(()=>{toast(s0===0?'Your egg hatched!':'Your pet evolved!','lv','Meet your '+PETS[s1][1]+'. It grows every time you trade with a plan');tune([523,659,784,988,1175])},2600);
+    if(S.potion>0){S.potion--;if(!S.potion)setTimeout(()=>toast('XP potion used up','',''),3000)}}
+  if(win&&plan){S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo);if(S.combo>=2){comboFx(S.combo);setTimeout(()=>xp(Math.min(25,5*S.combo),'Combo x'+S.combo,'up'),900);if(S.combo%5===0)gem(5,'Combo x'+S.combo)}
+    const ps=petSt();if(ps>=3)gem(ps>=4?2:1,'Your pet found gems');
+    if(Math.random()<(reason==='target'?.5:.25))loot(reason==='target'?'Target hit':'Clean win',reason==='target')}
+  else if(S.combo){if(S.combo>=2)setTimeout(()=>toast('Combo broken','dn','Combo was x'+S.combo+'. Win planned trades in a row to build it again'),1200);S.combo=0}
+  const D=S.dun;if(D.on){if(win&&plan){D.floor++;D.best=Math.max(D.best,D.floor);if(D.floor>=5){D.on=false;D.floor=0;D.clears++;setTimeout(()=>{toast('Dungeon cleared!','lv','Final boss down · +100 XP · +40 gems');tune([392,523,659,784,1047,1319,1568]);xp(100);gem(40);loot('Dungeon treasure',true)},1800)}
+      else setTimeout(()=>{toast('Floor '+D.floor+' cleared','lv',D.floor===4?'Next: the final boss':(5-D.floor)+' floors to go');tune([523,659,784])},1500)}
+    else{const f=D.floor;D.on=false;D.floor=0;setTimeout(()=>{toast('Dungeon run over','dn',(plan?'A loss':'A trade without a plan')+' ends the run. You reached floor '+(f+1)+'. Try again any time');tune([330,262,196])},1500)}}
+  const G=S.duel;if(G&&P.s===G.g.s&&P.t>=G.t0){if(!plan)setTimeout(()=>toast('Ghost duel','dn','Only a trade with a stop and 2% risk or less counts. The duel is still on'),1700);
+    else{const won=pct>G.g.pct;S.duel=null;if(won){S.duels++;setTimeout(()=>{toast('You beat the ghost!','lv',`+${pct.toFixed(2)}% vs +${G.g.pct.toFixed(2)}% · +50 XP · +20 gems`);xp(50);gem(20)},2000)}else setTimeout(()=>{toast('The ghost wins','dn',`${pct>=0?'+':''}${pct.toFixed(2)}% vs +${G.g.pct.toFixed(2)}%. Start a new duel from Profile`)},2000)}}
+  persist();advRender()};
+// --- small cards under the daily boss
+const LVL=()=>lvl(S.xp);
+function advRender(){const el=$('#adv');if(!el)return;const L=LVL(),out=[];const ps=petSt(),nx=PETS[ps+1];
+  out.push(`<div class="ac" title="Your pet grows every time you close a trade that had a stop and 2% risk or less, win or lose"><img src="${petImg(ps)}" alt=""><span><b>${PETS[ps][1]}</b><small>${nx?`${nx[0]-S.pet.n} more planned trade${nx[0]-S.pet.n>1?'s':''} to ${ps?'evolve':'hatch'}`:'Fully grown'}${S.potion?` · XP potion x2 active`:''}</small></span><span></span></div>`);
+  if(S.combo>=1)out.push(`<div class="ac combo" title="Win planned trades in a row to chain a combo. Each combo win gives bonus XP"><img src="${px('dagger')}" alt=""><span><b>Combo x${S.combo}</b><small>Win your next planned trade for x${S.combo+1}</small></span><span></span></div>`);
+  if(L>=2){const D=S.dun;out.push(`<div class="ac${D.on?' hot':''}" title="Win 5 planned trades in a row to clear the dungeon. Any loss, or a trade without a stop, ends the run"><img src="${px('door',{b:'#8a5a2b',B:'#5a3418',d:'#120a22'})}" alt=""><span><b>${D.on?(D.floor===4?'Dungeon · final boss':'Dungeon · floor '+(D.floor+1)+'/5'):'Dungeon run'}</b>${D.on?`<span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<D.floor?'on':i===4?'boss':''}"></i>`).join('')}</span><small>Win planned trades in a row. One loss ends the run</small>`:`<small>5 planned wins in a row beats the final boss</small>`}</span>${D.on?'':'<button data-adv="dun">Enter</button>'}</div>`)}
+  else out.push(`<div class="ac" style="opacity:.6"><img src="${px('door',{b:'#565c76',B:'#2a2d3a',d:'#120a22'})}" alt=""><span><b>Dungeon locked</b><small>Unlocks at level 2</small></span><span></span></div>`);
+  if(S.duel){const G=S.duel.g;out.push(`<div class="ac hot" title="Open a planned trade on this coin and close it with a bigger % gain than the ghost. The dotted ghost line on the chart shows the price to beat"><img src="${px('phantom')}" alt=""><span><b>Ghost duel · ${esc(baseOf(G.s))}</b><small>Beat +${G.pct.toFixed(2)}% with a planned trade (${G.src==='friend'?'friend\'s ghost':'your best trade'})</small></span><button data-adv="duelx">Quit</button></div>`)}
+  {const open=S.ps.length>0;out.push(`<div class="ac${open?' hot':''}" title="A small adventure to play while you wait. Your trade's profit and stop stay pinned at the top and it warns you when the trade needs you"><img src="${px('sword')}" alt=""><span><b>Side quest</b><small>${open?'Waiting on your trade? Fight coin monsters, mine, chop and fish':'Fight coin monsters, mine, chop and fish. Learn a trading lesson each fight'}</small></span><button data-adv="sq">Play</button></div>`)}
+  const t=seaTier(),into=S.sea.sp-t*SPT,ready=[...Array(t).keys()].filter(i=>!S.sea.got[i]).length;
+  out.push(`<div class="ac${ready?' hot':''}" title="Every XP you earn also fills the free season pass. A new season starts each month"><img src="${px('chest',{b:'#8a5a2b',B:'#5a3418'})}" alt=""><span><b>Season pass · tier ${t}/20</b><div class="bar"><i style="width:${t>=20?100:into/SPT*100}%"></i></div><small>${ready?ready+' reward'+(ready>1?'s':'')+' ready to claim':t>=20?'Pass complete':Math.ceil(SPT-into)+' XP to the next reward'}</small></span><button data-adv="pass">${ready?'Claim':'View'}</button></div>`);
+  el.innerHTML=out.join('');const hp=$('#hudPet');if(hp)hp.src=petImg(ps)}
+$('#adv').addEventListener('click',e=>{const b=e.target.closest('button[data-adv]');if(!b)return;const k=b.dataset.adv;
+  if(k==='dun'){if(REP.on){toast('Not in replay','dn','Dungeon runs need live prices');return}S.dun.on=true;S.dun.floor=0;persist();toast('Dungeon run started','lv','Win 5 planned trades in a row. A loss or a trade without a stop ends it');tune([262,330,392]);advRender()}
+  else if(k==='sq'){if(GAME.sqOpen)GAME.sqOpen()}
+  else if(k==='duelx'){S.duel=null;persist();advRender();req()}
+  else if(k==='pass'){$('#statsBtn').click();setTimeout(()=>{const h=document.getElementById('passH');if(h)h.scrollIntoView({block:'start'})},50)}});
+// --- Profile sections: pet, season pass, ghost duels, dungeon record
+const lk0=lockerHTML;lockerHTML=()=>{const ps=petSt(),nx=PETS[ps+1],t=seaTier(),best=bestTrade();
+  return `<h4>Your pet</h4><div class="petbox"><img src="${petImg(ps)}" alt=""><div><b>${PETS[ps][1]}</b> · ${S.pet.n} planned trade${S.pet.n===1?'':'s'}<br><span class="k">${nx?`Grows into a ${nx[1]} after ${nx[0]} planned trades. A planned trade has a stop and risks 2% or less. Winning or losing doesn't matter, sticking to the plan does.`:'Fully grown. It finds gems when you win planned trades.'}${ps>=3&&nx?' It already finds gems when you win planned trades.':''}</span></div></div>
+  <h4 id="passH">Season pass · ${esc(S.sea.id)} · tier ${t}/20</h4><p class="k" style="margin:0 0 6px">Free for everyone. All XP you earn this month fills it. Unclaimed rewards are given to you when the season ends.${S.trophies.length?' Past seasons: '+S.trophies.map(x=>esc(x.id)+' tier '+x.tier).join(', '):''}</p>
+  <div class="pass">${PASS.map((r,i)=>{const got=S.sea.got[i],rd=i<t&&!got;return`<div class="${got?'got':rd?'ready':i>=t?'lock':''}"><em>Tier ${i+1}</em>${passTxt(r)}${rd?`<button data-pass="${i}">Claim</button>`:got?'<em>Claimed</em>':''}</div>`}).join('')}</div>
+  <h4>Ghost duels</h4><p class="k" style="margin:0 0 6px">Race a ghost of a past trade on the same coin. Beat its % gain with a planned trade to win 50 XP and 20 gems. Duels won: ${S.duels}</p>
+  <div class="row2"><button data-gd="best" ${best?'':'disabled'}>${best?`Duel my best (${esc(baseOf(best.s))} +${best.pct.toFixed(2)}%)`:'Win a planned trade to make a ghost'}</button><button data-gd="copy" ${best?'':'disabled'}>Copy my ghost code</button></div>
+  <textarea class="gc" id="gdCode" placeholder="Paste a friend's ghost code (starts with GH1.)" spellcheck="false" aria-label="Ghost code"></textarea><div class="row2"><button data-gd="paste">Duel this ghost</button></div>
+  <h4>Dungeon record</h4><p class="k" style="margin:0">Cleared ${S.dun.clears} time${S.dun.clears===1?'':'s'} · deepest floor ${S.dun.best} · best combo x${S.bestCombo}</p>`+lk0()};
+$('#statsBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-pass],button[data-gd]');if(!b)return;
+  if(b.dataset.pass!=null){const i=+b.dataset.pass;if(i<seaTier()&&!S.sea.got[i]){passGive(i);stats();advRender()}return}
+  const k=b.dataset.gd,best=bestTrade();
+  if(k==='best'&&best){$('#stats').hidden=true;duelStart({s:best.s,side:best.side,pct:best.pct,src:'you'})}
+  else if(k==='copy'&&best){const c=ghostCode(best),ta=$('#gdCode');ta.value=c;try{await navigator.clipboard.writeText(c);toast('Ghost code copied','up','Send it to a friend so they can race your trade')}catch(_){ta.focus();ta.select();toast('Code is in the box','lv','Select it and copy it by hand')}}
+  else if(k==='paste'){const g=ghostRead($('#gdCode').value);if(!g){toast('That ghost code did not work','dn','Copy the whole code, starting with GH1.');return}$('#stats').hidden=true;duelStart(g)}});
+{const m4=GAME.more2;GAME.more2=()=>{m4();advRender()}}
+advRender();
+// ===== Side quest: a small trading-themed RPG to play while a trade runs =====
+{const N=(v,d)=>{v=Number(v);return Number.isFinite(v)?v:d},q=S.sq&&typeof S.sq==='object'?S.sq:{};const bag={};if(q.bag&&typeof q.bag==='object')for(const k in q.bag)if(/^[a-z0-9]{1,12}$/.test(k))bag[k]=Math.max(0,Math.min(9999,Math.floor(N(q.bag[k],0))));
+ S.sq={x:{mine:Math.max(0,N(q.x&&q.x.mine,0)),fish:Math.max(0,N(q.x&&q.x.fish,0)),fight:Math.max(0,N(q.x&&q.x.fight,0)),wood:Math.max(0,N(q.x&&q.x.wood,0))},bag,sats:Math.max(0,Math.floor(N(q.sats,0))),gd:typeof q.gd==='string'?q.gd.slice(0,12):'',gn:Math.max(0,Math.floor(N(q.gn,0))),kills:Math.max(0,Math.floor(N(q.kills,0)))}}
+Object.assign(SPR,{
+rock:["................","................","................","......kkkk......","....kkddddkk....","...kddMddddMk...","..kdddddMdddddk.","..kdMddddddMddk.","..kddddMddddddk.",".kddMdddddddMddk",".kdddddMdddddddk",".kddddddddMddddk","..kkddddddddkk..","....kkkkkkkk....","................","................"],
+pool:["................","................","................","................","....kkkkkkkk....","..kkccccccccck..",".kcccwccccccccck","kcccccccwwcccccck".slice(0,16),"kccwwcccccccccck","kcccccccccwccck.",".kcccccwcccccck.","..kkcccccccckk..","....kkkkkkkk....","................","................","................"],
+tree:["................",".....kkkkkk.....","...kkGGGGGGkk...","..kGGgGGGGgGGk..",".kGGGGGGGgGGGGk.",".kGgGGGGGGGGgGk.",".kGGGGgGGGGGGGk.","..kGGGGGGgGGGk..","...kkGGGGGGkk...",".....kkbbkk.....","......kbbk......","......kbBk......","......kbbk......",".....kbbbbk.....","....kkkkkkkk....","................"],
+fish:["................","................","................","................","................","..........kk....","...kkkk..kok....","..koooowkook....",".koowkoooook....","..koooooooook...","...kkkkk.kook...","..........kk....","................","................","................","................"]});
+const SQ={open:false,min:false,tab:'skill',act:null,fight:null,alert:'',lastT:null};
+const sqLv=x=>Math.min(50,Math.floor(Math.sqrt(x/20))+1);
+const ORES=[['copper','Copper hash',1,8,4,'#d9824a'],['silver','Silver hash',5,14,9,'#c8d0e0'],['gold','Gold hash',10,22,18,'#ffc93c'],['diamond','Diamond-hand ore',20,40,40,'#3de2ff']];
+const WOOD=[['blocklog','Block log',1,8,5,'#8cff3f'],['chainoak','Chain oak log',5,14,10,'#5cc93c'],['merkle','Merkle maple log',12,26,22,'#ff8a3d']];
+const FISH=[['minnow','Minnow',1,8,6,8],['tuna','Tuna',6,15,12,14],['whale','Whale',15,30,30,26]];
+const FOES=[
+ ['FUD bat','ghost',{M:'#4a3560',N:'#2a1d3a',E:'#ff3d81'},1,'FUD means fear, uncertainty and doubt. Scary headlines make people panic sell. Your stop already decided when you get out.'],
+ ['Doge hound','pup',{M:'#e0b060',N:'#a07030'},2,'Meme coins move on hype, not news. Keep your size small on them.'],
+ ['Pepe slime','slime',{M:'#5cc93c',N:'#2a7a1d',E:'#120a22'},3,'A coin that is up 50% today can drop just as fast. Don\'t chase green candles.'],
+ ['Rug-pull goblin','bear',{M:'#8a5a2b',N:'#4a2d12'},5,'A rug pull is when a new coin\'s creators run off with the money. Stick to big, well known coins.'],
+ ['Ether wraith','ghost',{M:'#b05cff',N:'#6b3fa0',E:'#3de2ff'},7,'Ethereum is the second biggest coin. Apps run on it, and it often moves with Bitcoin.'],
+ ['Leverage lich','skull',null,10,'Leverage multiplies wins and losses. At 100x, a 1% move against you wipes the trade out.'],
+ ['Satoshi golem','golem',{M:'#ffc93c',N:'#b07a10',E:'#ff3d81'},14,'Bitcoin is the biggest coin. When it drops hard, most other coins drop too.'],
+ ['Pump-and-dump drake','dragon',{M:'#ff3d81',N:'#7a1d4c'},20,'In a pump and dump, insiders push the price up, then sell to late buyers. If you missed the pump, skip it.']];
+const sqItemName=k=>(ORES.find(o=>o[0]===k)||WOOD.find(o=>o[0]===k)||FISH.find(f=>f[0]===k)||[0,k==='hodl'?'HODL potion':k==='slshield'?'Stop-loss shield':k])[1];
+// pinned trade bar
+function sqTrade(){const P=focusP();if(!P)return null;const p=priceOf(P.s);if(!isFinite(p))return{P,p:NaN};const pnl=P.side*(p-P.entry)*P.qty,pct=pnl/(P.entry*P.qty)*100*(P.lev||1);
+  let warn='';if(P.sl!=null){const d=Math.abs(P.entry-P.sl),left=P.side*(p-P.sl);if(left<=d*.25)warn='Close to your stop'}if(P.liq!=null&&P.side*(p-P.liq)<=Math.abs(P.entry-P.liq)*.25)warn='Close to liquidation';if(P.tp!=null&&P.side*(P.tp-p)<=Math.abs(P.tp-P.entry)*.15)warn=warn||'Close to your target';return{P,p,pnl,pct,warn}}
+function sqBar(){const el=$('#sqBar');if(!el)return;const T=sqTrade();
+  if(!T){el.className='sqbar';el.innerHTML=SQ.lastT?`<span>Trade closed: <b class="${SQ.lastT.total>=0?'upc':'dnc'}">${sgn(SQ.lastT.total)}</b></span><button data-sq="chart">Chart</button>`:'<span>No open trade. You can still play, but live trades are where the real XP is.</span>';return}
+  const {P,p,pnl,warn}=T;el.className='sqbar'+(warn?(warn.includes('target')?' good':' warn'):'');
+  el.innerHTML=`<span><b>${esc(baseOf(P.s))}</b> ${P.side>0?'Long':'Short'} ${P.lev>1?P.lev+'x':''} · <b class="${pnl>=0?'upc':'dnc'}">${isFinite(pnl)?sgn(pnl):'–'}</b>${P.sl!=null?` · stop ${fmt(P.sl)}`:' · no stop!'}${warn?` · <b>${warn}</b>`:''}</span><button data-sq="chart">Chart</button>`;
+  if(warn&&SQ.alert!==warn+P.t){SQ.alert=warn+P.t;if(SQ.open&&!SQ.min){tune(warn.includes('target')?[784,1047]:[440,330,440]);if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}}}}
+setInterval(()=>{if(SQ.open)sqBar()},1000);
+// panel
+const box=document.createElement('div');box.id='sq';box.hidden=true;document.body.append(box);
+const pill=document.createElement('button');pill.id='sqPill';pill.hidden=true;pill.textContent='Side quest';document.body.append(pill);pill.addEventListener('click',()=>{SQ.min=false;sqShow()});
+function sqShow(){box.hidden=!SQ.open||SQ.min;pill.hidden=!(SQ.open&&SQ.min);if(SQ.open&&!SQ.min)sqDraw()}
+function sqOpen(){SQ.open=true;SQ.min=false;sqShow();if(!S.sq.seen){S.sq.seen=1;persist()}}
+GAME.sqOpen=sqOpen;
+function pop(txt,cls){const w=$('#sqStage');if(!w)return;const e=document.createElement('div');e.className='sqpop '+(cls||'');e.textContent=txt;e.style.left=(30+Math.random()*40)+'%';w.append(e);setTimeout(()=>e.remove(),1200)}
+function sqXp(skill,a){const L0=sqLv(S.sq.x[skill]);S.sq.x[skill]+=a;const L1=sqLv(S.sq.x[skill]);pop('+'+a+' '+({mine:'Mining',fish:'Fishing',fight:'Combat',wood:'Woodcutting'})[skill]+' XP');if(L1>L0){setTimeout(()=>{toast(({mine:'Mining',fish:'Fishing',fight:'Combat',wood:'Woodcutting'})[skill]+' level '+L1,'lv','Side quest skill up');tune([523,659,784,1047])},300)}persist()}
+function sqDraw(){const L={mine:sqLv(S.sq.x.mine),fish:sqLv(S.sq.x.fish),fight:sqLv(S.sq.x.fight),wood:sqLv(S.sq.x.wood)},F=SQ.fight;
+  const bagH=Object.entries(S.sq.bag).filter(([k,v])=>v>0).map(([k,v])=>`<span class="it">${esc(sqItemName(k))} <b>${v}</b></span>`).join('')||'<span class="k">Empty</span>';
+  let body='';
+  if(SQ.tab==='skill')body=`<p class="k">Click a rock, a tree or a pool. Mining digs up hash ore and chopping gets logs, both sell for sats. Fishing in the liquidity pool catches fish that heal you in fights.</p>
+   <div class="nodes">${ORES.map(o=>`<button class="node" data-mine="${o[0]}" ${L.mine<o[2]?'disabled':''}><img src="${px('rock',{M:o[5],d:'#565c76'})}" alt=""><b>${o[1]}</b><small>${L.mine<o[2]?'Mining '+o[2]:o[4]+' sats'}</small></button>`).join('')}
+   ${WOOD.map(o=>`<button class="node" data-wood="${o[0]}" ${L.wood<o[2]?'disabled':''}><img src="${px('tree',{G:o[5],g:'#e6ffd0'})}" alt=""><b>${o[1]}</b><small>${L.wood<o[2]?'Woodcutting '+o[2]:o[4]+' sats'}</small></button>`).join('')}
+   ${FISH.map(f=>`<button class="node" data-fish="${f[0]}" ${L.fish<f[2]?'disabled':''}><img src="${px('pool')}" alt=""><b>${f[1]}</b><small>${L.fish<f[2]?'Fishing '+f[2]:'Heals '+f[5]}</small></button>`).join('')}</div>
+   <div class="act"><i id="sqProg"></i></div>`;
+  else if(!F)body=`<p class="k">Turn based fights against coin monsters. Each one teaches a trading lesson when you beat it.</p><div class="foes">${FOES.map((f,i)=>`<button class="node" data-foe="${i}" ${L.fight+3<f[3]?'disabled':''}><img src="${px(f[1],f[2]||undefined)}" alt=""><b>${f[0]}</b><small>Level ${f[3]}${L.fight+3<f[3]?' · locked':''}</small></button>`).join('')}</div>`;
+  else body=`<div class="fight"><div><img src="${heroURI()}" alt=""><b>You</b><span class="hp"><i style="width:${F.hp/F.mhp*100}%"></i></span><small>${F.hp}/${F.mhp} HP${F.block?' · shield up':''}</small></div><div><img src="${px(F.f[1],F.f[2]||undefined)}" alt="" class="${F.hit?'hit':''}"><b>${F.f[0]}</b><span class="hp e"><i style="width:${F.ehp/F.emhp*100}%"></i></span><small>${F.ehp}/${F.emhp} HP</small></div></div>
+   <p class="log">${esc(F.log)}</p>${F.over?`<div class="row2"><button data-sq="again">${F.won?'Fight another':'Try again'}</button><button data-sq="leave">Leave</button></div>`:`<div class="moves"><button data-mv="atk" title="A normal hit">Attack</button><button data-mv="sp" ${F.ch<3?'disabled':''} title="Charges up after 3 attacks. Hits twice as hard">Take-profit strike ${Math.min(F.ch,3)}/3</button><button data-mv="eat" ${!FISH.some(x=>S.sq.bag[x[0]]>0)&&!(S.sq.bag.hodl>0)?'disabled':''} title="Eat your best fish, or drink a HODL potion to heal fully">Eat / heal</button><button data-mv="blk" ${F.blocked?'disabled':''} title="Blocks the next hit, like a stop-loss protects your account. Once per fight">Stop-loss shield</button></div>`}`;
+  const today_=today();if(S.sq.gd!==today_){S.sq.gd=today_;S.sq.gn=0}
+  box.innerHTML=`<div class="sqhd"><b>Side quest</b><span class="k">Mine ${L.mine} · Wood ${L.wood} · Fish ${L.fish} · Fight ${L.fight}</span><button data-sq="min" title="Minimize">_</button><button data-sq="x" title="Close">×</button></div>
+   <div id="sqBar" class="sqbar"></div>
+   <div class="tabs"><button data-tab="skill" aria-pressed="${SQ.tab==='skill'}">Gather</button><button data-tab="fight" aria-pressed="${SQ.tab==='fight'}">Battle</button></div>
+   <div id="sqStage">${body}</div>
+   <div class="bag"><span class="k">Bag:</span> ${bagH}</div>
+   <div class="row2"><span class="k">${S.sq.sats} sats</span><button data-sq="sell" ${[...ORES,...WOOD].some(o=>S.sq.bag[o[0]]>0)?'':'disabled'}>Sell ore and logs</button><button data-sq="trade" ${S.sq.sats>=100&&S.sq.gn<15?'':'disabled'} title="100 sats buys 1 gem, up to 15 gems a day">Swap 100 sats → 1 gem (${15-S.sq.gn} left today)</button></div>`;
+  sqBar()}
+function gather(kind,id){if(SQ.act)return;const list=kind==='mine'?ORES:kind==='wood'?WOOD:FISH,it=list.find(x=>x[0]===id);if(!it)return;const L=sqLv(S.sq.x[kind]);if(L<it[2])return;
+  const ms=1300,pr=$('#sqProg');SQ.act=1;if(pr){pr.style.transition='none';pr.style.width='0';void pr.offsetWidth;pr.style.transition=`width ${ms}ms linear`;pr.style.width='100%'}
+  setTimeout(()=>{SQ.act=null;const ok=Math.random()<Math.min(.95,.55+(L-it[2])*.06);if(ok){S.sq.bag[id]=(S.sq.bag[id]||0)+1;sqXp(kind,it[3]);tune([880])}else pop(kind==='mine'?'The rock holds':kind==='wood'?'Still standing':'It got away','miss');
+    if(Math.random()<.02){S.sq.bag.hodl=(S.sq.bag.hodl||0)+1;pop('HODL potion found!','gold')}persist();const keep=SQ.tab;if(SQ.open&&!SQ.min&&keep==='skill'){const y=$('#sqStage').scrollTop;sqDraw();$('#sqStage').scrollTop=y}},ms)}
+function foe(i){const f=FOES[i],L=sqLv(S.sq.x.fight),mhp=20+L*3;SQ.fight={f,i,hp:mhp,mhp,ehp:10+f[3]*6,emhp:10+f[3]*6,ch:0,block:false,blocked:false,log:'A wild '+f[0]+' appears! Pick a move.',over:false};sqDraw()}
+function move(m){const F=SQ.fight;if(!F||F.over)return;const L=sqLv(S.sq.x.fight),atk=2+L,r=n=>Math.floor(Math.random()*n);let log='';
+  if(m==='atk'){if(Math.random()<.12)log='You missed.';else{const d=1+r(atk+2);F.ehp=Math.max(0,F.ehp-d);log='You hit for '+d+'.';F.hit=1}F.ch++}
+  else if(m==='sp'){if(F.ch<3)return;const d=atk*2+r(atk);F.ehp=Math.max(0,F.ehp-d);F.ch=0;log='Take-profit strike for '+d+'!';F.hit=1}
+  else if(m==='eat'){const best=[...FISH].reverse().find(x=>S.sq.bag[x[0]]>0);if(best){S.sq.bag[best[0]]--;F.hp=Math.min(F.mhp,F.hp+best[5]);log='You eat a '+best[1].toLowerCase()+' (+'+best[5]+' HP).'}else if(S.sq.bag.hodl>0){S.sq.bag.hodl--;F.hp=F.mhp;log='HODL potion: fully healed.'}else return}
+  else if(m==='blk'){if(F.blocked)return;F.block=true;F.blocked=true;log='Stop-loss shield up. The next hit is blocked.'}
+  if(F.ehp<=0){F.over=true;F.won=true;const x=8+F.f[3]*6,sats=5+F.f[3]*4;S.sq.sats+=sats;S.sq.kills++;sqXp('fight',x);if(Math.random()<.12){S.sq.bag.hodl=(S.sq.bag.hodl||0)+1}F.log=`You beat the ${F.f[0]}! +${sats} sats. Lesson: ${F.f[4]}`;tune([523,659,784]);persist();sqDraw();return}
+  const ed=F.block?0:r(1+Math.ceil(F.f[3]*1.2)+1);if(F.block){F.block=false;log+=' The '+F.f[0]+' hits your shield.'}else{F.hp=Math.max(0,F.hp-ed);log+=ed?' The '+F.f[0]+' hits you for '+ed+'.':' The '+F.f[0]+' misses.'}
+  if(F.hp<=0){F.over=true;F.won=false;F.log=log+` You got liquidated! Nothing is lost here. Lesson: ${F.f[4]}`;tune([330,262,196]);sqDraw();return}
+  F.log=log;sqDraw();setTimeout(()=>{if(SQ.fight)SQ.fight.hit=0},250)}
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.tab){SQ.tab=d.tab;sqDraw()}else if(d.mine)gather('mine',d.mine);else if(d.fish)gather('fish',d.fish);else if(d.wood)gather('wood',d.wood);else if(d.foe!=null)foe(+d.foe);else if(d.mv)move(d.mv);
+  else if(d.sq==='x'){SQ.open=false;SQ.fight=null;sqShow()}else if(d.sq==='min'){SQ.min=true;sqShow()}else if(d.sq==='chart'){SQ.min=true;sqShow();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(d.sq==='again'){const i=SQ.fight.i;foe(i)}else if(d.sq==='leave'){SQ.fight=null;sqDraw()}
+  else if(d.sq==='sell'){let s=0;for(const o of [...ORES,...WOOD]){const n=S.sq.bag[o[0]]||0;s+=n*o[4];S.sq.bag[o[0]]=0}S.sq.sats+=s;pop('+'+s+' sats','gold');tune([988,1319]);persist();sqDraw()}
+  else if(d.sq==='trade'){if(S.sq.sats<100||S.sq.gn>=15)return;S.sq.sats-=100;S.sq.gn++;gem(1);pop('+1 gem','gold');persist();sqDraw()}});
+// when a trade closes, show it in the bar and bring the player back
+{const ac=advClose;advClose=(P,reason,total,pct)=>{ac(P,reason,total,pct);SQ.lastT={total};if(SQ.open){SQ.min=false;sqShow();const el=$('#sqBar');if(el){el.className='sqbar '+(total>=0?'good':'warn');}}}}
 }
 {const b=$('#skinBtn'),set=k=>{document.documentElement.dataset.skin=k;b.textContent=k==='dark'?'Dark':'Arcade';try{localStorage.setItem('wick:skin',k)}catch(e){}};set(document.documentElement.dataset.skin||'dark');b.addEventListener('click',()=>set(document.documentElement.dataset.skin==='dark'?'arcade':'dark'))}
 {const b=$('#lblBtn'),sync=()=>{b.textContent=st.on.lbl?'Labels on':'Labels off';b.setAttribute('aria-pressed',!!st.on.lbl)};sync();b.addEventListener('click',()=>{st.on.lbl=st.on.lbl?0:1;sync();save();req()})}
@@ -1694,6 +1935,28 @@ const ro=new ResizeObserver(()=>{clamp();req()});ro.observe(cv);
 document.fonts?.ready.then(req);
 load(st.sym,st.tf);wl();ui();
 }
+
+// ===== beginner help: tips and a first-run tutorial =====
+{let box=null;const hide=()=>{if(box){box.remove();box=null}};
+document.addEventListener('click',e=>{const t=e.target.closest('.tip');if(!t){if(box&&!e.target.closest('#tipBox'))hide();return}e.preventDefault();e.stopPropagation();const same=box&&box._t===t;hide();if(same)return;
+  box=document.createElement('div');box.id='tipBox';box._t=t;box.setAttribute('role','tooltip');box.textContent=t.dataset.tip;document.body.append(box);const r=t.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;
+  box.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left-w/2))+'px';box.style.top=(r.bottom+h+8>innerHeight?r.top-h-8:r.bottom+8)+'px'},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});addEventListener('scroll',hide,{passive:true});
+const STEPS=[[null,'Welcome to Traders Arena','This is practice trading with $10,000 of pretend money. Nothing here is real money, so it is a safe place to learn.'],
+ ['#cv','The chart','Each bar is a candle. Green means the price went up in that time, red means it went down. Prices here move live.'],
+ ['.go','Long or short','Press Long if you think the price will go up, or Short if you think it will go down. Every trade is a pixel battle against a coin monster.'],
+ ['.two','Your safety net','The shield (stop) closes a losing trade early. The target locks in a win. Trades with a shield that risk 2% or less earn XP, gems and grow your pet.'],
+ ['.levrow','Leverage, carefully','Leverage makes wins and losses bigger. Keep it at 1x while you learn. Tap any ? button to explain a word.'],
+ ['#adv','Play while you wait','Your pet, dungeon runs, the season pass and a side quest live here. Open Side quest while a trade runs, and it warns you when the trade needs you.']];
+let i=0,ov=null,hi=null;const clear=()=>{if(hi){hi.classList.remove('tutHi');hi=null}};
+function end(){clear();if(ov){ov.remove();ov=null}try{localStorage.setItem('wick:tut','1')}catch(e){}}
+function show(){clear();const st=STEPS[i];if(!ov){ov=document.createElement('div');ov.id='tut';document.body.append(ov);ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='skip')end();else if(b.dataset.t==='back'){i=Math.max(0,i-1);show()}else{if(++i>=STEPS.length)end();else show()}})}
+  const el=st[0]&&document.querySelector(st[0]);if(el){hi=el;el.classList.add('tutHi');el.scrollIntoView({block:'center',behavior:'smooth'})}
+  ov.innerHTML=`<div class="tb" role="dialog" aria-label="Tutorial"><b>${st[1]}</b><p>${st[2]}</p><div><span>${i+1} of ${STEPS.length}</span>${i?'<button data-t="back">Back</button>':'<button data-t="skip">Skip</button>'}<button data-t="next">${i===STEPS.length-1?'Start trading':'Next'}</button></div></div>`}
+const start=()=>{i=0;show()};
+document.getElementById('tutAgain').addEventListener('click',()=>{document.getElementById('stats').hidden=true;start()});
+let seen=null;try{seen=localStorage.getItem('wick:tut')}catch(e){}let fresh=true;try{const g=JSON.parse(localStorage.getItem('wick:game')||'null');fresh=!g||!(g.hist&&g.hist.length)}catch(e){}
+if(!seen&&fresh)setTimeout(start,1200);else if(!seen)try{localStorage.setItem('wick:tut','1')}catch(e){}}
 </script>
 </body>
 </html>

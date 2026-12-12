@@ -1,6 +1,6 @@
 // Traders Arena service worker: keeps the app itself available offline.
 // It only caches this site's own files. Live prices always come from the network and are never cached.
-const CACHE = 'traders-arena-v1';
+const CACHE = 'traders-arena-v2';
 const SHELL = ['./', './index.html', './demo.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
