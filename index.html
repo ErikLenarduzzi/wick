@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wick live crypto charts</title>
+<title>Trader Arena · live crypto charts</title>
 <meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, draw trend lines, boxes and Fibonacci levels, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Every paper trade is a pixel-art battle against a monster picked by the coin, with a daily boss and weapons picked by leverage. Price alerts ring when a level is reached, and a replay mode plays past candles back for practice. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -349,7 +349,7 @@ footer{font-size:11px}
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 18 22" aria-hidden="true"><rect x="2" y="6" width="5" height="10" fill="#fff"/><rect x="4" y="2" width="1" height="18" fill="#fff"/><rect x="11" y="3" width="5" height="8" fill="#ffd6e0"/><rect x="13" y="0" width="1" height="15" fill="#ffd6e0"/></svg>Wick</div>
+  <div class="brand"><svg viewBox="0 0 18 22" aria-hidden="true"><rect x="2" y="6" width="5" height="10" fill="#fff"/><rect x="4" y="2" width="1" height="18" fill="#fff"/><rect x="11" y="3" width="5" height="8" fill="#ffd6e0"/><rect x="13" y="0" width="1" height="15" fill="#ffd6e0"/></svg>Trader Arena</div>
   <div class="tools">
     <button id="symBtn" title="Search symbols (or just start typing)"><span id="symName">BTCUSDT</span> <small id="symDesc"></small></button>
     <div class="sep"></div>
@@ -1383,7 +1383,7 @@ function shareCard(h){const W=1200,H=630,c=document.createElement('canvas');c.wi
   const draw=(uri,x,y,sz)=>new Promise(r=>{const im=new Image();im.onload=()=>{g.drawImage(im,x,y,sz,sz);r()};im.onerror=r;im.src=uri});
   const T={s:h.s,side:h.side,boss:0};const mo=monOf(T);
   return Promise.all([draw(heroURI(),90,250,240),draw(win?px('coin'):mo.img,870,250,240)]).then(()=>{
-    g.textBaseline='top';g.fillStyle='#ffc93c';g.font='700 34px "Silkscreen","Courier New",monospace';g.fillText('WICK · PAPER TRADE',90,60);
+    g.textBaseline='top';g.fillStyle='#ffc93c';g.font='700 34px "Silkscreen","Courier New",monospace';g.fillText('TRADER ARENA · PAPER TRADE',90,60);
     g.fillStyle='#f1eaff';g.font='600 40px "Chakra Petch",system-ui,sans-serif';g.fillText(`${h.side>0?'Long':'Short'} ${h.s}${h.lev>1?' · '+h.lev+'x':''}`,90,120);
     g.fillStyle=col;g.font='700 96px "Silkscreen","Courier New",monospace';g.textAlign='center';g.fillText((h.pct>=0?'+':'')+h.pct.toFixed(2)+'%',W/2,270);
     g.font='600 40px "Chakra Petch",system-ui,sans-serif';g.fillText(sgn(h.total),W/2,390);
@@ -1395,8 +1395,8 @@ function shareCard(h){const W=1200,H=630,c=document.createElement('canvas');c.wi
 $('#shareBtn').addEventListener('click',async()=>{const h=S.hist[0];if(!h){toast('No trades yet','dn','Close a trade first');return}const c=await shareCard(h);const url=c.toDataURL('image/png');
   const ov=document.createElement('div');ov.id='shareOv';ov.innerHTML=`<div class="panel" role="dialog" aria-label="Share trade"><img alt="Trade card"><div class="row"><button id="shDl">Download picture</button>${navigator.share?'<button id="shGo">Share…</button>':''}<button id="shX">Close</button></div></div>`;
   ov.querySelector('img').src=url;document.body.append(ov);const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.querySelector('#shX').addEventListener('click',close);
-  ov.querySelector('#shDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=url;a.download='wick-trade.png';document.body.append(a);a.click();a.remove()});
-  const sg=ov.querySelector('#shGo');if(sg)sg.addEventListener('click',()=>c.toBlob(async b=>{try{const file=new File([b],'wick-trade.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My Wick trade'});else await navigator.share({title:'My Wick trade',text:`${h.side>0?'Long':'Short'} ${h.s} ${(h.pct>=0?'+':'')+h.pct.toFixed(2)}% on Wick (paper trade)`})}catch(e){}}))});
+  ov.querySelector('#shDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=url;a.download='trader-arena-trade.png';document.body.append(a);a.click();a.remove()});
+  const sg=ov.querySelector('#shGo');if(sg)sg.addEventListener('click',()=>c.toBlob(async b=>{try{const file=new File([b],'trader-arena-trade.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My Trader Arena trade'});else await navigator.share({title:'My Trader Arena trade',text:`${h.side>0?'Long':'Short'} ${h.s} ${(h.pct>=0?'+':'')+h.pct.toFixed(2)}% on Trader Arena (paper trade)`})}catch(e){}}))});
 setInterval(recent,30000);
 function dpop(sel,v,col){if(Math.abs(v)<1)return;const e=document.createElement('span');e.className='dpop';e.style.color=col;e.textContent=(v>0?'+':'')+Math.round(v);$(sel).append(e);setTimeout(()=>e.remove(),950)}
 GAME.more2=recent;hud();riskTx();posBox();boostLive();recent();
@@ -1575,10 +1575,10 @@ function alist(){const L=AL.list;$('#alN').textContent=L.length?L.length:'';
   $('#alL').innerHTML=L.length?L.map((a,i)=>a.cond?`<div class="al"><div><b>${esc(a.s)} ${tfName(a.tf)}</b><small>${COND[a.cond]||''}</small></div><span class="k">${a.s===st.sym.s&&a.tf===st.tf?'watching':'open chart'}</span><button data-i="${i}" title="Delete alert" aria-label="Delete alert">✕</button></div>`:`<div class="al"><div><b>${esc(a.s)}</b><small>${a.dir>0?'Rises to':'Falls to'} ${fp(a.p)}</small></div><span class="k">${(()=>{const p=a.s===st.sym.s&&!REP.on?curP():GAME.priceOf(a.s);return isFinite(p)?((a.p/p-1)*100).toFixed(2)+'%':''})()}</span><button data-i="${i}" title="Delete alert" aria-label="Delete alert">✕</button></div>`).join(''):'<p>Price alerts: tap the bell at the bottom left of the chart, then tap a price. Signal alerts: pick one above and press Add. Signal alerts watch the coin and timeframe you are on</p>'}
 $('#alL').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)adel(+b.dataset.i)});
 function acheck(){let hit=false;for(let i=AL.list.length-1;i>=0;i--){const a=AL.list[i];if(REP.on&&a.s===st.sym.s)continue;
-  if(a.cond){if(a.s!==st.sym.s||a.tf!==st.tf||REP.on||!bars.length)continue;const lt=bars[bars.length-1].t;if(a.armT==null){a.armT=lt;a.was=condHit(a.cond);continue}const now=condHit(a.cond);const fire=now&&!a.was;a.was=now;if(!fire)continue;AL.list.splice(i,1);hit=true;const msg=a.s+' '+tfName(a.tf)+': '+COND[a.cond];GAME.toast('Signal alert!','lv',msg);GAME.alarm();try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Wick signal alert',{body:msg})}catch(e){}continue}
+  if(a.cond){if(a.s!==st.sym.s||a.tf!==st.tf||REP.on||!bars.length)continue;const lt=bars[bars.length-1].t;if(a.armT==null){a.armT=lt;a.was=condHit(a.cond);continue}const now=condHit(a.cond);const fire=now&&!a.was;a.was=now;if(!fire)continue;AL.list.splice(i,1);hit=true;const msg=a.s+' '+tfName(a.tf)+': '+COND[a.cond];GAME.toast('Signal alert!','lv',msg);GAME.alarm();try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Trader Arena signal alert',{body:msg})}catch(e){}continue}
   const p=a.s===st.sym.s?curP():GAME.priceOf(a.s);if(!isFinite(p))continue;
   if(a.dir>0?p>=a.p:p<=a.p){AL.list.splice(i,1);hit=true;const msg=`${a.s} ${a.dir>0?'rose to':'fell to'} ${fp(a.p)}`;GAME.toast('Price alert!','lv',msg);GAME.alarm();
-    try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Wick price alert',{body:msg})}catch(e){}}}
+    try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Trader Arena price alert',{body:msg})}catch(e){}}}
   if(hit){AL.sel=-1;asave();req()}}
 setInterval(acheck,1000);setInterval(alist,5000);alist();
 

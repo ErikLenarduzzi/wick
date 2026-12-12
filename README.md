@@ -1,4 +1,4 @@
-# Wick
+# Trader Arena
 
 A free, gamified live crypto charting app that runs entirely in your browser.
 
