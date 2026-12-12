@@ -314,6 +314,10 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #cv2{flex:1;width:100%;min-height:0;display:block}#dbar #c2Btn[aria-pressed=true]{background:var(--cyan);color:#120a22}
 .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}.tools>*{flex-shrink:0}
 #dTog,#mnav{display:none}
+#hud{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#hud::-webkit-scrollbar{display:none}#hud>div{flex-shrink:0;padding:6px 12px}#hud .end{margin-left:auto!important;padding-right:10px}
+#hud .end button{padding:0 10px;font-size:12px;min-height:32px}#meter i{width:5px}#pwt{min-width:5ch}.xp{width:100px}
+@media(max-width:1720px){#xpt{display:none}#hud>div:nth-child(4){display:none}}
+@media(max-width:1150px){#boost{display:none}#hud>div{padding:6px 9px}}
 @media(max-width:700px){
 header{flex-wrap:nowrap;align-items:center}
 .brand{font-size:0;padding:0 10px;align-self:stretch;gap:0}.brand svg{width:16px;height:20px}
