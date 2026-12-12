@@ -286,6 +286,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #bossCard small{white-space:normal;display:block;color:var(--mute);font-size:12px;line-height:1.35}
 #bossCard .bhp{display:flex;gap:3px;margin:3px 0}#bossCard .bhp i{width:14px;height:8px;background:var(--dn)}#bossCard .bhp i.x{background:var(--line)}
 #bossCard.done{border-color:var(--up);background:rgb(140 255 63/.06)}#bossCard.done b{color:var(--up)}
+#pcRow{display:flex;align-items:center;gap:6px;margin:8px 0}#pcRow span{font-size:13px;color:var(--mute);margin-right:auto}#pcRow button{min-height:32px;padding:0 10px;font-size:13px}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('wick:skin')||'dark'}catch(e){document.documentElement.dataset.skin='dark'}</script>
 </head>
@@ -1024,7 +1025,7 @@ function open(side){
 }
 function close(reason){
   const P=S.pos;if(!P)return;const p=reason==='stop'?P.sl:reason==='target'?P.tp:reason==='liq'?P.liq:priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that symbol to close it');return}
-  let pnl=P.side*(p-P.entry)*P.qty-p*P.qty*FEE;if(reason==='liq')pnl=-P.margin*(P.qty/P.q0)-P.realized;S.bal+=pnl;
+  let pnl=P.side*(p-P.entry)*P.qty-p*P.qty*FEE;if(reason==='liq')pnl=-P.margin*(P.qty/P.q0);S.bal+=pnl;
   const total=P.realized+pnl-P.fee,pct=total/(P.entry*P.q0)*100;
   S.pos=null;S.hist.unshift({s:P.s,side:P.side,total,pct,reason,plan:P.plan,lev:P.lev||1,t:Date.now()});S.hist.length=Math.min(S.hist.length,60);
   if(P.plan)S.planClosed++;if(total>0){qev('green');master(P.lev)}arenaEnd(reason==='target'||(reason==='manual'&&total>0)?'win':reason==='stop'?'stop':reason==='liq'?'liq':'lose');
@@ -1049,15 +1050,16 @@ function posBox(p){
   const P=S.pos,box=$('#posBox');let eq=S.bal;
   if(!P){box.hidden=true;$('#eq').textContent=usd(eq);$('#eq').className='';return}
   p=p??priceOf(P.s);const u=isFinite(p)?P.side*(p-P.entry)*P.qty:0;eq+=u;
-  box.hidden=false;if(!$('#posInfo'))box.innerHTML='<div id="posInfo"></div><button id="closeBtn">Close trade</button>';
+  box.hidden=false;if(!$('#posInfo'))box.innerHTML='<div id="posInfo"></div><div id="pcRow"><span>Close part</span><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f=".75">75%</button></div><button id="closeBtn">Close all</button>';
   $('#posInfo').innerHTML=`<div class="r"><b>${P.side>0?'Long':'Short'} ${esc(P.s)}</b><span class="k">${P.plan?'On plan':'Off plan'}</span></div>
   <div class="r"><span class="pl ${u>=0?'upc':'dnc'}">${sgn(u)}</span><span>${isFinite(p)?fmt(p):'Price paused'}</span></div>
-  <div class="r"><span class="k">Entry</span><span>${fmt(P.entry)}</span></div>
+  <div class="r"><span class="k">Entry</span><span>${fmt(P.entry)}</span></div>${P.qty<P.q0-1e-12?`<div class="r"><span class="k">Still open</span><span>${Math.round(P.qty/P.q0*100)}%</span></div><div class="r"><span class="k">Banked</span><span class="${P.realized>=0?'upc':'dnc'}">${sgn(P.realized)}</span></div>`:''}
   <div class="r"><span class="k">Shield</span><span class="dnc">${P.sl!=null?fmt(P.sl):'None'}</span></div>
   ${P.lev>1?`<div class="r"><span class="k">Leverage</span><span>${P.lev}x</span></div><div class="r"><span class="k">Liquidation</span><span class="dnc"><b>${fmt(P.liq)}</b></span></div>`:''}<div class="r"><span class="k">Target</span><span class="upc">${P.tp!=null?fmt(P.tp):'None'}</span></div>`;
   $('#eq').textContent=usd(eq);$('#eq').className=u>=0?'upc':'dnc';
 }
-$('#posBox').addEventListener('click',e=>{if(e.target.id==='closeBtn')close('manual')});
+$('#posBox').addEventListener('click',e=>{if(e.target.id==='closeBtn')close('manual');const b=e.target.closest('button[data-f]');if(b)pclose(+b.dataset.f)});
+function pclose(f){const P=S.pos;if(!P)return;const p=priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that symbol to close it');return}const q=P.qty*f;if((P.qty-q)*p<1)return close('manual');const g=P.side*(p-P.entry)*q-p*q*FEE;S.bal+=g;P.realized+=g;P.qty-=q;toast(sgn(g),g>=0?'up':'dn','Closed '+Math.round(f*100)+'% · '+Math.round(P.qty/P.q0*100)+'% still open');tune(g>=0?[660,880]:[440,330]);persist();hud();posBox(p);req()}
 $('#longBtn').addEventListener('click',()=>open(1));$('#shortBtn').addEventListener('click',()=>open(-1));
 setInterval(check,500);
 // stats
