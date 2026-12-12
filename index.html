@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wick live crypto charts</title>
-<meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, draw trend lines, boxes and Fibonacci levels, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Every paper trade is a pixel-art battle against a bear or bull monster, with weapons picked by leverage. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
+<meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, draw trend lines, boxes and Fibonacci levels, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Every paper trade is a pixel-art battle against a monster picked by the coin, with a daily boss and weapons picked by leverage. Price alerts ring when a level is reached, and a replay mode plays past candles back for practice. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -268,6 +268,24 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 :root[data-skin=dark] body::after{background:none}
 :root[data-skin=dark] .brand{background:var(--up)}
 #lblBtn[aria-pressed=true]{background:var(--cyan);color:#120a22;border-color:var(--cyan)}
+#alertsSec{border-bottom:2px solid var(--line);padding-bottom:8px}
+#alL{display:grid;padding:0 14px}
+#alL .al{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+#alL .al b{font-weight:600}#alL .al small{display:block;color:var(--mute);font-size:12px}
+#alL .al button{min-height:30px;width:34px;padding:0;justify-content:center}
+#alL p{margin:4px 0;color:var(--mute);font-size:13px}
+#dbar #repBtn{width:auto;padding:0 8px;gap:5px;margin-left:4px;color:var(--gold);border-color:var(--gold)}#repBtn .rl{font-family:var(--px);font-size:12px}
+#dbar #repBtn[aria-pressed=true],#repBtn[aria-pressed=true]{background:var(--gold);color:#120a22;border-color:var(--gold)}
+#repBar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:6px;background:rgb(0 0 0/.75);border:2px solid var(--gold);padding:5px 8px;box-shadow:0 0 18px rgb(255 201 60/.25)}
+#repBar .tag{font-family:var(--px);color:var(--gold);font-size:14px;padding:0 4px}
+#repBar #repWhen{font-size:13px;color:var(--ink);min-width:130px;text-align:center}
+#repBar button{min-height:34px;padding:0 10px;font-size:13px}
+#bossCard{height:auto;min-height:0;white-space:normal;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:2px solid var(--gold);background:rgb(255 201 60/.06);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+#bossCard img{width:40px;height:40px;image-rendering:pixelated}
+#bossCard b{font-family:var(--px);font-weight:400;color:var(--gold);font-size:13px;display:block}
+#bossCard small{white-space:normal;display:block;color:var(--mute);font-size:12px;line-height:1.35}
+#bossCard .bhp{display:flex;gap:3px;margin:3px 0}#bossCard .bhp i{width:14px;height:8px;background:var(--dn)}#bossCard .bhp i.x{background:var(--line)}
+#bossCard.done{border-color:var(--up);background:rgb(140 255 63/.06)}#bossCard.done b{color:var(--up)}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('wick:skin')||'dark'}catch(e){document.documentElement.dataset.skin='dark'}</script>
 </head>
@@ -300,8 +318,9 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <canvas id="cv" tabindex="0" aria-label="Price chart"></canvas>
     <div id="legend"></div>
     <div id="indPop" class="panel" hidden></div>
-    <div id="dbar" role="toolbar" aria-label="Drawing tools"><button data-t="" aria-pressed="true" title="Cursor: pan the chart, click a drawing to select it"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3l10 7-5 1-2 5z"/></svg></button><button data-t="trend" aria-pressed="false" title="Trend line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 16L17 4"/><rect x="2" y="15" width="2" height="2"/><rect x="16" y="3" width="2" height="2"/></svg></button><button data-t="hline" aria-pressed="false" title="Horizontal line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M2 10h16"/></svg></button><button data-t="box" aria-pressed="false" title="Box (zone)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="5" width="14" height="10"/></svg></button><button data-t="fib" aria-pressed="false" title="Fibonacci retracement"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 4h14M3 8h14M3 12h14M3 16h14" stroke-width="1.6"/></svg></button><button id="dCol" title="Colour for new and selected drawings"><span id="dSw"></span></button><button id="dUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button><button id="dDel" title="Delete selected drawing, or tap twice to clear all"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 6h12M8 6V3h4v3M6 6l1 11h6l1-11"/></svg></button></div>
+    <div id="dbar" role="toolbar" aria-label="Drawing tools"><button data-t="" aria-pressed="true" title="Cursor: pan the chart, click a drawing to select it"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3l10 7-5 1-2 5z"/></svg></button><button data-t="trend" aria-pressed="false" title="Trend line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 16L17 4"/><rect x="2" y="15" width="2" height="2"/><rect x="16" y="3" width="2" height="2"/></svg></button><button data-t="hline" aria-pressed="false" title="Horizontal line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M2 10h16"/></svg></button><button data-t="box" aria-pressed="false" title="Box (zone)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="5" width="14" height="10"/></svg></button><button data-t="fib" aria-pressed="false" title="Fibonacci retracement"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 4h14M3 8h14M3 12h14M3 16h14" stroke-width="1.6"/></svg></button><button data-t="alert" aria-pressed="false" title="Price alert: tap the chart at a price to be alerted when it gets there"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 14V9a5 5 0 0110 0v5l2 2H3z"/><path d="M8 18h4"/></svg></button><button id="dCol" title="Colour for new and selected drawings"><span id="dSw"></span></button><button id="dUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button><button id="dDel" title="Delete selected drawing, or tap twice to clear all"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 6h12M8 6V3h4v3M6 6l1 11h6l1-11"/></svg></button><button id="repBtn" aria-pressed="false" title="Replay: rewind the chart and play it back candle by candle to practise"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9 4v12L2 10zM17 4v12l-7-6z"/></svg><span class="rl">Replay</span></button></div>
     
+    <div id="repBar" hidden><span class="tag">Replay</span><span id="repWhen">Tap a candle to start</span><button id="repPlay">Play</button><button id="repStep" title="Next candle (right arrow)">Step</button><button id="repSpd" title="Playback speed">1x</button><button id="repExit">Exit</button></div>
     <div id="arena" hidden><div id="arenaMsg"></div><div class="fighter" id="fHero"><div class="hpb"><i id="hpHero"></i><b id="shMark" hidden></b></div><em class="hpn" id="hpHeroN">HP 100</em><div class="spr"><img id="imgHero" alt=""><img id="imgWep" class="wep" alt=""></div><small id="nmHero">You</small></div><div class="vs">VS</div><div class="fighter" id="fFoe"><div class="hpb foe"><i id="hpFoe"></i></div><em class="hpn" id="hpFoeN">HP 100</em><div class="spr"><img id="imgFoe" alt=""></div><small id="nmFoe">Bear</small></div></div>
     
   </div>
@@ -309,6 +328,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <section id="trade">
     <h2>Paper trade <span id="bal"></span></h2>
     <div class="in">
+      <button id="bossCard" title="Switch to the boss coin"></button>
       <div class="seg" id="sizeSeg"><span class="lbl">Size</span><button data-v=".1">10%</button><button data-v=".25" aria-pressed="true">25%</button><button data-v=".5">50%</button><button data-v="1">100%</button></div>
       <div class="levrow"><span class="lbl">Leverage</span><input type="range" id="levIn" min="0" max="300" value="0" aria-label="Leverage"><b id="levTx">1x</b></div>
       <div class="wepline"><img id="levWep" alt="" title="Your leverage picks your weapon"><span id="wepNm">Dagger</span></div>
@@ -329,6 +349,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
       <div id="boostLive" hidden></div>
     </div>
   </section>
+  <section id="alertsSec"><h2>Price alerts <span id="alN"></span></h2><div id="alL"></div></section>
   <section id="recent"><h2>Recent trades <span id="wlr"></span></h2><div id="rec"></div><button id="allBtn">All stats</button></section>
   <h2>Watchlist</h2>
     <div id="wl"></div>
@@ -357,6 +378,7 @@ if(!saved.v2){st.on.smc=0;st.on.fvg=0}
 const save=()=>{try{localStorage.setItem('wick-live:v1',JSON.stringify({v2:1,sym:st.sym.csv?SYMS[0].s:st.sym.s,tf:TFS.find(t=>t[1]===st.tf)?.[0],on:st.on}))}catch(e){}};
 
 const live={};
+const REP={on:false,pick:false,all:null,i:0,play:0,spd:1,tm:0,snap:null};
 const fetchK=async(sym,tf,end)=>{const r=await fetch(`${API}/klines?symbol=${encodeURIComponent(sym)}&interval=${IV[tf]}&limit=1000${end?'&endTime='+end:''}`);if(!r.ok)throw new Error(r.status===400?'That pair does not exist on Binance.':'Binance answered HTTP '+r.status);return(await r.json()).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}))};
 const sma=(a,p)=>{const o=Array(a.length).fill(NaN);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=p)s-=a[i-p];if(i>=p-1)o[i]=s/p}return o};
 const ema=(a,p)=>{const o=Array(a.length).fill(NaN),k=2/(p+1);let e=0;for(let i=0;i<a.length;i++){if(i<p-1)continue;if(i===p-1){let s=0;for(let j=0;j<p;j++)s+=a[j];e=s/p}else e=a[i]*k+e*(1-k);o[i]=e}return o};
@@ -481,7 +503,7 @@ function draw(){
     if(bw>=3){const yo=Y(b.o),yc=Y(b.c);ctx.fillRect(x-Math.floor(bodyW/2),Math.min(yo,yc),bodyW,Math.max(1,Math.abs(yc-yo)))}}
   for(const d of INDS)if(['sma20','sma50','ema21'].includes(d.id)&&on[d.id])path(IND[d.id],d.col,1.6,i0,i1,X,Y);
   drawSMC(X,Y,i0,i1,pw);
-  XF={X,Y,PY,pw,mainH};drawTools();
+  XF={X,Y,PY,pw,mainH};drawTools();drawAlerts();
   // last price line
   const last=bars[n-1],lc=last.c>=last.o?C.up:C.dn,ly=Math.round(Y(last.c))+.5;
   ctx.setLineDash([2,3]);ctx.strokeStyle=lc;ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(pw,ly);ctx.stroke();ctx.setLineDash([]);
@@ -531,6 +553,7 @@ function legend(i){
 let tok=0,kws=null,more=false,noMore=false,retry=0;
 const note=(t,ok)=>{$('#noteTx').textContent=t;$('#note').classList.toggle('static',!ok)};
 async function load(m,tf){
+  if(REP.on||REP.pick)GAME.closeRep(true);
   const my=++tok;st.sym=m;st.tf=tf;if(kws){kws.onclose=null;kws.close();kws=null}
   if(m.csv){calc();reset();ui();return}
   ui();note('Loading '+m.s+'…',false);noMore=false;
@@ -539,14 +562,14 @@ async function load(m,tf){
 }
 function stream(my){
   const ws=new WebSocket(`${WSB}/ws/${st.sym.s.toLowerCase()}@kline_${IV[st.tf]}`);kws=ws;
-  ws.onopen=()=>{const was=retry>0;retry=0;note('Live · Binance',true);if(was)fetchK(st.sym.s,st.tf).then(b=>{if(my!==tok||!b.length)return;const t0=b[0].t,keep=bars.filter(x=>x.t<t0),n0=bars.length;bars=keep.concat(b);view.end+=bars.length-n0;calc();req()}).catch(()=>{})};
-  ws.onmessage=e=>{if(my!==tok)return;const k=JSON.parse(e.data).k;if(!k)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},n=bars.length,last=bars[n-1];
+  ws.onopen=()=>{const was=retry>0;retry=0;note('Live · Binance',true);if(was)fetchK(st.sym.s,st.tf).then(b=>{if(my!==tok||!b.length||REP.on)return;const t0=b[0].t,keep=bars.filter(x=>x.t<t0),n0=bars.length;bars=keep.concat(b);view.end+=bars.length-n0;calc();req()}).catch(()=>{})};
+  ws.onmessage=e=>{if(my!==tok||REP.on)return;const k=JSON.parse(e.data).k;if(!k)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},n=bars.length,last=bars[n-1];
     if(last&&last.t===b.t)bars[n-1]=b;else if(!last||b.t>last.t){const follow=view.end>=n-1;bars.push(b);if(follow)view.end+=1}
     calc();req()};
   ws.onclose=()=>{if(my!==tok)return;note('Reconnecting…',false);setTimeout(()=>{if(my===tok)stream(my)},Math.min(15000,1000*2**retry++))};
 }
 async function older(){
-  if(more||noMore||st.sym.csv||!bars.length)return;more=true;const my=tok;
+  if(more||noMore||st.sym.csv||!bars.length||REP.on||REP.pick)return;more=true;const my=tok;
   try{const b=await fetchK(st.sym.s,st.tf,bars[0].t*1000-1);if(my!==tok)return;if(!b.length)noMore=true;else{const f=b.filter(x=>x.t<bars[0].t);bars=f.concat(bars);view.end+=f.length;calc();req()}}catch(e){}
   more=false;
 }
@@ -647,8 +670,98 @@ tickers();
 
 const GAME={};
 {
-const PAL={k:'#120a22',w:'#ffffff',g:'#a9aec4',d:'#565c76',y:'#ffc93c',b:'#8a5a2b',r:'#ff3d81',G:'#8cff3f',c:'#3de2ff',s:'#f2c09a',o:'#ff8a3d',B:'#7a4a2a',L:'#b07a4a',h:'#efe3c4',n:'#4a3560',m:'#6b4f8a',p:'#b05cff',a:'#a9aec4',A:'#6d7390'};
+const PAL={M:'#a9aec4',N:'#6d7390',E:'#ff3d81',k:'#120a22',w:'#ffffff',g:'#a9aec4',d:'#565c76',y:'#ffc93c',b:'#8a5a2b',r:'#ff3d81',G:'#8cff3f',c:'#3de2ff',s:'#f2c09a',o:'#ff8a3d',B:'#7a4a2a',L:'#b07a4a',h:'#efe3c4',n:'#4a3560',m:'#6b4f8a',p:'#b05cff',a:'#a9aec4',A:'#6d7390'};
 const SPR={
+golem:[
+"................",
+"....kkkkkkkk....",
+"...kMMMMMMMMk...",
+"..kMMNMMMMNMMk..",
+"..kMEEkMMkEEMk..",
+"..kMMMMMMMMMMk..",
+"...kMNkkkkNMk...",
+".kkkMMMMMMMMkkk.",
+"kMMkNMMMMMMNkMMk",
+"kMNkMMMNNMMMkNMk",
+"kMMkMMNMMNMMkMMk",
+".kkkMMMMMMMMkkk.",
+"...kMMNkkNMMk...",
+"...kMMMkkMMMk...",
+"..kNMMMkkMMMNk..",
+"..kkkkkk.kkkkk..",
+],
+ghost:[
+"................",
+".....kkkkkk.....",
+"...kkMMMMMMkk...",
+"..kMMMMMMMMMMk..",
+"..kMMMMMMMMMMk..",
+".kMMkkMMMMkkMMk.",
+".kMMkEMMMMkEMMk.",
+".kMMMMMMMMMMMMk.",
+".kMMMMMkkMMMMMk.",
+".kMMMMkNNkMMMMk.",
+".kMMMMMkkMMMMMk.",
+".kMMMMMMMMMMMMk.",
+".kMNMMMMMMMMNMk.",
+".kMMNMMNNMMNMMk.",
+".kMkMMkMMkMMkMk.",
+"..k.kk.kk.kk.k..",
+],
+slime:[
+"................",
+"................",
+"................",
+"................",
+"......kkkk......",
+"....kkMMMMkk....",
+"...kMMwMMMMMk...",
+"..kMMwMMMMMMMk..",
+"..kMMMMMMMMMMk..",
+".kMMMkkMMkkMMMk.",
+".kMMMkEMMkEMMMk.",
+".kMMMMMMMMMMMMk.",
+"kMMMMMkkkkMMMMMk",
+"kNMMMMMMMMMMMMNk",
+".kNNNNNNNNNNNNk.",
+"..kkkkkkkkkkkk..",
+],
+pup:[
+"................",
+"..kk........kk..",
+".kNNk......kNNk.",
+".kNMNkkkkkkNMNk.",
+"..kNMMMMMMMMNk..",
+"..kMMMMMMMMMMk..",
+".kMMkkMMMMkkMMk.",
+".kMMkwMMMMkwMMk.",
+".kMMMMhhhhMMMMk.",
+"..kMMhhkkhhMMk..",
+"..kMMMhrrhMMMk..",
+"...kMMMMMMMMk...",
+"..kMMMMMMMMMMk..",
+".kMkMMMMMMMMkMk.",
+".kk.kMMkkMMk.kk.",
+"....kkk..kkk....",
+],
+dragon:[
+"k..............k",
+"kNk..........kNk",
+".kNk.kkkkkk.kNk.",
+".kNNkMMMMMMkNNk.",
+"..kNMMMMMMMMNk..",
+"..kMMyyMMyyMMk..",
+"..kMMykMMkyMMk..",
+"..kMMMMMMMMMMk..",
+".kNkMMhhhhMMkNk.",
+"kNNkMhwhhwhMkNNk",
+"kNkkMMhhhhMMkkNk",
+".k.kMMMMMMMMk.k.",
+"..kMMNMMMMNMMk..",
+"..kMMkNMMNkMMk..",
+"..kMMk.kk.kMMk..",
+"..kkkk....kkkk..",
+],
 hero:[
 "................",
 ".....kkkkkk.....",
@@ -853,7 +966,7 @@ function px(name,over){const key=name+JSON.stringify(over||{});if(URI[key])retur
 
 let S0=null;try{S0=JSON.parse(localStorage.getItem('wick:game'))}catch(e){}
 const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal:10000,start:10000,xp:0,pos:null,hist:[],badges:{},streak:0,best:0,day:'',dayN:0,tpRow:0,stops:0,shields:0},S0||{});
-const persist=()=>{try{localStorage.setItem('wick:game',JSON.stringify(S))}catch(e){}};
+const persist=()=>{if(REP.on)return;try{localStorage.setItem('wick:game',JSON.stringify(S))}catch(e){}};
 const fmt=p=>isFinite(p)?p.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:p>=1000?2:p>=10?3:p>=1?4:7}):'–';
 const usd=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const sgn=v=>(v>=0?'+':'')+usd(v);
@@ -863,17 +976,19 @@ const tb=document.createElement('div');tb.id='toasts';$('#wrap').append(tb);
 $('#meter').innerHTML='<i></i>'.repeat(20);
 // sound
 let snd=false,ac=null;
-const beep=(f,d=.09)=>{if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)};
+const beep=(f,d=.09,force)=>{if((!snd&&!force)||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)};
 const tune=fs=>fs.forEach((f,i)=>setTimeout(()=>beep(f),i*85));
 $('#sndBtn').addEventListener('click',()=>{snd=!snd;if(snd&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){snd=false}}if(ac&&ac.state==='suspended')ac.resume();$('#sndBtn').textContent=snd?'Sound on':'Sound off';$('#sndBtn').setAttribute('aria-pressed',snd);if(snd)tune([523,784])});
+document.addEventListener('pointerdown',()=>{if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
+GAME.alarm=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){return}[988,740,988,740,1319].forEach((f,i)=>setTimeout(()=>beep(f,.13,1),i*150))};
 function toast(t,k,sub){const el=document.createElement('div');el.className='toast '+(k||'');el.innerHTML=`<b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:''}`;tb.prepend(el);while(tb.children.length>3)tb.lastChild.remove();setTimeout(()=>el.remove(),3300)}
 // levels, boosts, badges
 const lvl=x=>Math.floor(Math.sqrt(x/50))+1;
 const UNL={2:'Trailing shield',3:'Break-even shield',5:'Half-take at midway'};
 const mult=()=>S.streak>=10?3:S.streak>=6?2:S.streak>=3?1.5:1;
-function xp(a,t,k){if(a<=0)return;const L=lvl(S.xp),g=Math.round(a*mult());S.xp+=g;if(t)toast('+'+g+' XP',k||'',t);const N=lvl(S.xp);if(N>L){setTimeout(()=>{toast('Level up!','lv','Level '+N+(UNL[N]?' · Unlocked '+UNL[N]:''));tune([523,659,784,1047])},450);if(N>=5)badge('vet')}persist();hud()}
-const BADGES={first:['First blood','Close your first paper trade'],shield10:['Shield wall','Open 10 trades with a stop'],sniper:['Sniper','Hit your target 3 times in a row'],iron:['Iron will','Take 5 planned losses at your stop'],steady:['Steady hand','Reach a 10-trade discipline streak'],green:['In the green','Grow the account by 5%'],vet:['Veteran','Reach level 5']};
-function badge(id){if(S.badges[id])return;S.badges[id]=Date.now();persist();setTimeout(()=>{toast('Badge: '+BADGES[id][0],'lv',BADGES[id][1]);tune([784,988,1175]);xp(40)},900)}
+function xp(a,t,k){if(a<=0||REP.on)return;const L=lvl(S.xp),g=Math.round(a*mult());S.xp+=g;if(t)toast('+'+g+' XP',k||'',t);const N=lvl(S.xp);if(N>L){setTimeout(()=>{toast('Level up!','lv','Level '+N+(UNL[N]?' · Unlocked '+UNL[N]:''));tune([523,659,784,1047])},450);if(N>=5)badge('vet')}persist();hud()}
+const BADGES={first:['First blood','Close your first paper trade'],shield10:['Shield wall','Open 10 trades with a stop'],sniper:['Sniper','Hit your target 3 times in a row'],iron:['Iron will','Take 5 planned losses at your stop'],steady:['Steady hand','Reach a 10-trade discipline streak'],green:['In the green','Grow the account by 5%'],vet:['Veteran','Reach level 5'],slayer:['Boss slayer','Defeat a daily boss']};
+function badge(id){if(S.badges[id]||REP.on)return;S.badges[id]=Date.now();persist();setTimeout(()=>{toast('Badge: '+BADGES[id][0],'lv',BADGES[id][1]);tune([784,988,1175]);xp(40)},900)}
 setInterval(()=>{if(!document.hidden){S.xp+=1;persist();hud()}},15000);
 // prices
 const priceOf=s=>{if(st.sym.s===s&&!st.sym.csv&&bars.length)return bars[bars.length-1].c;const L=live[s];return L?L.p:NaN};
@@ -892,7 +1007,7 @@ $('#sizeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#slIn').addEventListener('input',riskTx);$('#tpIn').addEventListener('input',riskTx);
 function open(side){
   if(S.pos){toast('One trade at a time','dn','Close your open trade first');return}
-  if(st.sym.csv){toast('Live symbols only','dn','Paper trades need a live price');return}
+  if(st.sym.csv&&!REP.on){toast('Live symbols only','dn','Paper trades need a live price');return}if(REP.pick){toast('Pick a candle first','dn','Tap the chart to start the replay');return}
   const p=priceOf(st.sym.s);if(!isFinite(p))return;if(S.bal<1){toast('Out of funds','dn','Open Profile and press Start over to reset your $10,000');return}
   const sl=Math.max(0,+$('#slIn').value||0),tp=Math.max(0,+$('#tpIn').value||0),L=lvl(S.xp);
   const d=today();if(S.day!==d){S.day=d;S.dayN=0}S.dayN++;
@@ -917,7 +1032,7 @@ function close(reason){
   if(reason==='target'){S.tpRow++;tune([523,659,784,1047]);qev('target');if(P.plan)setTimeout(()=>xp(30,'Target hit, plan executed','up'),500);if(S.tpRow>=3)badge('sniper')}
   else if(reason==='stop'){S.tpRow=0;tune([330,262,196]);if(P.plan){S.stops++;qev('stopok');setTimeout(()=>xp(15,'Stuck to the plan'),500);if(S.stops>=5)badge('iron')}}
   else if(reason==='liq'){S.tpRow=0}else{S.tpRow=0;tune([440,330]);if(P.plan&&total>0)setTimeout(()=>xp(8,'Profit locked','up'),500)}
-  badge('first');if(S.bal>=S.start*1.05)badge('green');
+  badge('first');if(S.bal>=S.start*1.05)badge('green');bossHit(P,reason,total);
   persist();hud();posBox();req();
 }
 function check(){
@@ -956,15 +1071,15 @@ function stats(){
   <h4>Stats</h4><div class="sg">${cells.map(c=>`<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
   <h4>Armory</h4><div class="arm">${WEP.map((w,i)=>`<div><img src="${px(w[2])}" alt=""><b>${w[1]}</b><span>${w[0]}x${WEP[i+1]?' to '+(WEP[i+1][0]-1)+'x':' and up'}</span><span>${(S.mastery||{})[w[1]]||0} wins</span></div>`).join('')}<div><img src="${heroURI()}" alt=""><b>Armor</b><span>${RANKS[S.rank][0]} armor</span><span>Changes color each rank</span></div></div>
   <h4>Badges</h4><div class="bg">${Object.entries(BADGES).map(([k,b])=>`<div class="${S.badges[k]?'got':''}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div>
-  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Going long battles the Bear, going short battles the Bull. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
+  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Big coins have their own monster (golem, wraith, slime, pup, drake), other coins send a Bear when you go long and a Bull when you go short. Each day one coin is the daily boss: win 3 hits on it for +150 XP and 2 boost tokens. Replay trades are practice and earn nothing. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
   <h4>Recent trades</h4>${h.length?`<table id="hist">${h.slice(0,10).map(x=>`<tr><td>${esc(x.s)}</td><td>${x.side>0?'Long':'Short'}</td><td>${({target:'Target',stop:'Shield',liq:'K.O.',boost:'Boost'})[x.reason]||'Manual'}</td><td class="${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</td><td>${x.plan?'On plan':'Off plan'}</td></tr>`).join('')}</table>`:'<p class="k">No trades yet. Set a shield and hit Long or Short.</p>'}`;
 }
 let armed=false;
 $('#statsBtn').addEventListener('click',()=>{stats();armed=false;$('#resetAcct').textContent='Start over with $10,000';$('#stats').hidden=false});
 $('#statsX').addEventListener('click',()=>$('#stats').hidden=true);
 $('#stats').addEventListener('click',e=>{if(e.target.id==='stats')$('#stats').hidden=true});
-$('#resetAcct').addEventListener('click',()=>{if(!armed){armed=true;$('#resetAcct').textContent='Tap again to reset balance and trades (keeps XP and badges)';return}
-  Object.assign(S,{boost:null,bal:10000,start:10000,pos:null,hist:[],streak:0,dayN:0,tpRow:0,stops:0});persist();hud();posBox();stats();armed=false;$('#resetAcct').textContent='Start over with $10,000';toast('Fresh start','lv','$10,000 paper balance');req()});
+$('#resetAcct').addEventListener('click',()=>{if(!armed){armed=true;$('#resetAcct').textContent='Tap again: balance, trades and rank go back to Rookie (keeps XP and badges)';return}
+  Object.assign(S,{boost:null,bal:10000,start:10000,pos:null,hist:[],streak:0,best:0,dayN:0,tpRow:0,stops:0,rank:0,planClosed:0});persist();hud();posBox();stats();armed=false;$('#resetAcct').textContent='Start over with $10,000';toast('Fresh start','lv','$10,000 paper balance · Rank back to Rookie');req()});
 GAME.notice=(t,k,sub)=>{if(!st.on.lbl)return;toast(t,k,sub);tune(k==='up'?[660,880]:k==='dn'?[440,330]:[550]);if(GAME.aiLog)GAME.aiLog(t+': '+sub)};
 GAME.state=()=>({pos:S.pos,boost:S.boost,bal:S.bal});
 // chart layer
@@ -1008,7 +1123,7 @@ function rekt(t,sub){toast(t,'rekt',sub);const w=$('#wrap');w.classList.remove('
 // quests
 const QP={plan3:['Open 3 trades with a shield and 2% risk or less',3],target:['Hit a target',1],rr2:['Use a 2:1 or better target twice',2],coins:['Trade 2 different coins',2],tfs:['Check 3 different timeframes',3],survive:['Survive a boost round',1],green:['Close a trade in profit',1],watch:['Watch the market for 10 minutes',40],stopok:['Take a planned stop without flinching',1]};
 function quests(){const d=today();if(S.q&&S.q.day===d)return S.q;let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const ids=Object.keys(QP),pick=[];while(pick.length<3){h=(h*1103515245+12345)>>>0;const id=ids[h%ids.length];if(!pick.includes(id))pick.push(id)}S.q={day:d,items:pick.map(id=>({id,p:0,done:false})),set:{}};persist();return S.q}
-function qev(id,key){const Q=quests();for(const it of Q.items){if(it.id!==id||it.done)continue;
+function qev(id,key){if(REP.on)return;const Q=quests();for(const it of Q.items){if(it.id!==id||it.done)continue;
   if(key!=null){const a=Q.set[id]||(Q.set[id]=[]);if(!a.includes(key))a.push(key);it.p=a.length}else it.p++;
   if(it.p>=QP[id][1]){it.done=true;S.tokens++;setTimeout(()=>{toast('Quest complete','lv',QP[id][0]+' · +1 boost token');tune([659,784,988,1319]);xp(50)},1200)}}persist();hud()}
 setInterval(()=>{if(!document.hidden)qev('watch')},15000);
@@ -1022,9 +1137,9 @@ const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('b
 seg('#bLev',v=>bLev=v);seg('#bDur',v=>bDur=v);
 const stake=()=>Math.max(10,Math.round(S.bal*.02));
 function bInfo(){const m=.9/bLev*100;$('#bInfo').innerHTML=`Stake <b>${usd(stake())}</b> (2% of balance) · Entry fee 1% · Liquidated if price moves <b>${m<.1?m.toFixed(3):m.toFixed(2)}%</b> against you · Paper money only`}
-$('#boostBtn').addEventListener('click',()=>{if(S.boost)return;if(S.tokens<1){toast('No boost tokens','dn','Finish quests or rank up to earn more');return}const p=$('#boostPanel');p.hidden=!p.hidden;bInfo()});
+$('#boostBtn').addEventListener('click',()=>{if(S.boost)return;if(REP.on||REP.pick){toast('Not in replay','dn','Boost rounds need live prices');return}if(S.tokens<1){toast('No boost tokens','dn','Finish quests or rank up to earn more');return}const p=$('#boostPanel');p.hidden=!p.hidden;bInfo()});
 function startBoost(side){
-  if(S.boost||S.tokens<1)return;if(st.sym.csv){toast('Live symbols only','dn');return}
+  if(S.boost||S.tokens<1)return;if(REP.on||REP.pick){toast('Not in replay','dn','Boost rounds need live prices');return}if(st.sym.csv){toast('Live symbols only','dn');return}
   const p=priceOf(st.sym.s);if(!isFinite(p))return;const m=stake();
   S.tokens--;S.bal-=m*.01;S.boost={s:st.sym.s,side,entry:p,lev:bLev,margin:m,qty:m*bLev/p,liq:p*(1-side*.9/bLev),end:Date.now()+bDur*1000,dur:bDur};
   $('#boostPanel').hidden=true;toast(side>0?'Pump it!':'Dump it!','lv',bLev+'x · '+bDur+'s on the clock');tune([262,330,392,523,659]);persist();hud();boostLive();req();
@@ -1066,9 +1181,9 @@ function arena(){
   const T=B?{s:B.s,side:B.side,entry:B.entry,lev:B.lev,boss:1,id:'b'+B.end}:P?{s:P.s,side:P.side,entry:P.entry,lev:P.lev||1,tp:P.tp,sl:P.sl,liq:P.liq,id:'p'+P.t}:null;
   if(!T){el.hidden=true;AR.id='';return}
   const p=priceOf(T.s);if(!isFinite(p))return;
-  if(AR.id!==T.id){AR.id=T.id;AR.last=p;AR.hh=NaN;AR.fh=NaN;el.hidden=false;el.className=T.boss?'boss':'';const w=wep(T.lev);
-    $('#imgFoe').src=px(T.side>0?'bear':'bull');$('#imgHero').src=heroURI();$('#imgWep').src=px(w[2]);$('#imgWep').style.visibility='';AR.w=w[2];AR.acc=0;AR.dh=0;AR.df=0;
-    $('#nmFoe').textContent=(T.boss?'Boss ':'')+(T.side>0?'Bear':'Bull');$('#nmHero').textContent=w[1];$('#arenaMsg').textContent=T.boss?'Boss fight':(T.side>0?'A bear appears':'A bull appears')}
+  if(AR.id!==T.id){AR.id=T.id;AR.last=p;AR.hh=NaN;AR.fh=NaN;el.hidden=false;el.className=T.boss||isBoss(T.s)?'boss':'';const w=wep(T.lev);
+    const MO=monOf(T);$('#imgFoe').src=MO.img;$('#imgHero').src=heroURI();$('#imgWep').src=px(w[2]);$('#imgWep').style.visibility='';AR.w=w[2];AR.acc=0;AR.dh=0;AR.df=0;
+    $('#nmFoe').textContent=MO.nm;$('#nmHero').textContent=w[1];$('#arenaMsg').textContent=MO.msg}
   let foe,hero;const mv=p-T.entry;
   if(B){const pnl=Math.max(-B.margin,B.side*mv*B.qty);foe=1-Math.max(0,pnl)/B.margin;hero=1+Math.min(0,pnl)/(B.margin*.9)}
   else{foe=T.tp!=null?1-mv/(T.tp-T.entry):1-T.side*mv/T.entry/.04;const st0=T.liq!=null?T.liq:T.sl;hero=st0!=null?1-mv/(st0-T.entry):1+Math.min(0,T.side*mv/T.entry)/.1}
@@ -1118,6 +1233,28 @@ $('#allBtn').addEventListener('click',()=>$('#statsBtn').click());
 setInterval(recent,30000);
 function dpop(sel,v,col){if(Math.abs(v)<1)return;const e=document.createElement('span');e.className='dpop';e.style.color=col;e.textContent=(v>0?'+':'')+Math.round(v);$(sel).append(e);setTimeout(()=>e.remove(),950)}
 GAME.more2=recent;hud();riskTx();posBox();boostLive();recent();
+
+// ===== monsters per coin + daily boss =====
+const MONS={BTC:['golem',{M:'#ffc93c',N:'#b07a10',E:'#ff3d81'},'Gold golem'],ETH:['ghost',{M:'#b05cff',N:'#6b3fa0',E:'#3de2ff'},'Ether wraith'],SOL:['slime',{M:'#b05cff',N:'#14c98a',E:'#120a22'},'Sol slime'],DOGE:['pup',{M:'#e0b060',N:'#a07030'},'Doge pup'],XRP:['ghost',{M:'#e8ecf4',N:'#8a93a8',E:'#120a22'},'XRP specter'],BNB:['golem',{M:'#f3ba2f',N:'#a67c10',E:'#3de2ff'},'BNB golem'],ADA:['slime',{M:'#3d8bff',N:'#1d4f99',E:'#120a22'},'ADA slime'],AVAX:['dragon',{M:'#ff4d4d',N:'#991d1d'},'AVAX drake'],LINK:['golem',{M:'#4d73ff',N:'#1d3a99',E:'#ffc93c'},'LINK golem'],PEPE:['slime',{M:'#5cc93c',N:'#2f7a1d',E:'#120a22'},'PEPE slime'],SHIB:['pup',{M:'#ff8a3d',N:'#a04a10'},'SHIB pup']};
+const baseOf=s=>String(s).replace(/(USDT|USDC|FDUSD|USD)$/,'');
+const BOSSPAL={M:'#ff3d81',N:'#7a1d4c'};
+function bossToday(){const d=today();if(S.bossD&&S.bossD.day===d)return S.bossD;const pool=(typeof WLIST!=='undefined'?WLIST:SYMS.filter(m=>m.k==='Crypto'));let h=7;for(const c of d+'boss')h=(h*31+c.charCodeAt(0))>>>0;S.bossD={day:d,s:pool[h%pool.length].s,hp:3,done:false};persist();return S.bossD}
+const isBoss=s=>{const b=bossToday();return !b.done&&b.s===s&&!REP.on};
+function monOf(T){const b=baseOf(T.s);
+  if(!T.boss&&isBoss(T.s)){const B=bossToday();return{img:px('dragon',BOSSPAL),nm:'Boss dragon',msg:'Daily boss! HP '+B.hp+'/3'}}
+  const m=MONS[b];if(m)return{img:px(m[0],m[1]),nm:(T.boss?'Boss ':'')+m[2],msg:T.boss?'Boss fight':b+' '+m[2].split(' ').pop()+' appears'};
+  return{img:px(T.side>0?'bear':'bull'),nm:(T.boss?'Boss ':'')+(T.side>0?'Bear':'Bull'),msg:T.boss?'Boss fight':(T.side>0?'A bear appears':'A bull appears')}}
+function bossHit(P,reason,total){if(REP.on||P.rep)return;const B=bossToday();if(B.done||P.s!==B.s||total<=0)return;const n=reason==='target'&&P.plan?2:1;B.hp=Math.max(0,B.hp-n);
+  if(B.hp<=0){B.done=true;S.tokens+=2;setTimeout(()=>{toast('Daily boss defeated!','lv','+150 XP · +2 boost tokens');tune([392,523,659,784,1047,1319,1568]);xp(150);badge('slayer')},1400)}
+  else setTimeout(()=>{toast('Boss hit x'+n,'lv','Daily boss HP '+B.hp+'/3');tune([523,784])},1400);persist();bossCard()}
+function bossCard(){const B=bossToday(),el=$('#bossCard');el.className=B.done?'done':'';
+  el.innerHTML=`<img src="${px('dragon',B.done?{M:'#565c76',N:'#2a2d3a'}:BOSSPAL)}" alt=""><span><b>${B.done?'Boss defeated':'Daily boss · '+esc(B.s)}</b>${B.done?'<small>New boss tomorrow. +150 XP and 2 tokens earned</small>':`<span class="bhp">${[0,1,2].map(i=>`<i class="${i<B.hp?'':'x'}"></i>`).join('')}</span><small>Win a trade on ${esc(baseOf(B.s))} to hit it. Target hit on plan hits twice</small>`}</span>`}
+$('#bossCard').addEventListener('click',()=>{const B=bossToday();if(B.done||st.sym.s===B.s)return;const m=SYMS.find(x=>x.s===B.s);if(m)load(m,st.tf)});
+GAME.priceOf=priceOf;GAME.toast=toast;GAME.state=()=>({pos:S.pos,boost:S.boost,bal:S.bal});
+GAME.repStart=()=>{REP.snap=JSON.stringify(S)};
+GAME.repEnd=()=>{if(REP.snap){const o=JSON.parse(REP.snap);for(const k of Object.keys(S))if(!(k in o))delete S[k];Object.assign(S,o);REP.snap=null}AR.id='';AR.until=0;hud();posBox();boostLive();recent();arena();req()};
+{const m3=GAME.more2;GAME.more2=()=>{m3();bossCard()}}
+bossCard();
 }
 {const b=$('#skinBtn'),set=k=>{document.documentElement.dataset.skin=k;b.textContent=k==='dark'?'Dark':'Arcade';try{localStorage.setItem('wick:skin',k)}catch(e){}};set(document.documentElement.dataset.skin||'dark');b.addEventListener('click',()=>set(document.documentElement.dataset.skin==='dark'?'arcade':'dark'))}
 {const b=$('#lblBtn'),sync=()=>{b.textContent=st.on.lbl?'Labels on':'Labels off';b.setAttribute('aria-pressed',!!st.on.lbl)};sync();b.addEventListener('click',()=>{st.on.lbl=st.on.lbl?0:1;sync();save();req()})}
@@ -1154,37 +1291,84 @@ function hit(p){if(!XF||!bars.length)return null;
     if(d.type==='box'){const x0=Math.min(xa,xb),x1=Math.max(xa,xb),y0=Math.min(ya,yb),y1=Math.max(ya,yb);const inO=p.x>x0-5&&p.x<x1+5&&p.y>y0-5&&p.y<y1+5,inI=p.x>x0+5&&p.x<x1-5&&p.y>y0+5&&p.y<y1-5;if(inO&&!inI)return{i,part:'body'}}
     if(d.type==='fib'&&p.x>=Math.min(xa,xb)-4)for(const l of FIB)if(Math.abs(p.y-XF.Y(fibP(d,l)))<5)return{i,part:'body'};
   }return null}
-function dsync(){for(const b of $('#dbar').querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===DR.tool);$('#dSw').style.background=DCOL[DR.col];cv.style.cursor=DR.tool?'copy':'crosshair'}
+function dsync(){for(const b of $('#dbar').querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===DR.tool);$('#dSw').style.background=DCOL[DR.col];cv.style.cursor=REP.pick?'cell':DR.tool?'copy':'crosshair'}
 $('#dbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t!==undefined){DR.tool=b.dataset.t;DR.sel=-1;dsync();req();return}
   if(b.id==='dCol'){DR.col=(DR.col+1)%DCOL.length;if(DR.sel>=0){snap();DR.list[DR.sel].c=DCOL[DR.col];dsave()}dsync();req()}
   if(b.id==='dUndo')dundo();
-  if(b.id==='dDel'){if(DR.sel>=0){ddel();return}if(!DR.list.length)return;if(!DR.arm){DR.arm=1;b.classList.add('armed');b.title='Tap again to clear all drawings on this coin';setTimeout(()=>{DR.arm=0;b.classList.remove('armed');b.title='Delete selected drawing, or tap twice to clear all'},2500);return}
+  if(b.id==='dDel'){if(AL.sel>=0){adel();return}if(DR.sel>=0){ddel();return}if(!DR.list.length)return;if(!DR.arm){DR.arm=1;b.classList.add('armed');b.title='Tap again to clear all drawings on this coin';setTimeout(()=>{DR.arm=0;b.classList.remove('armed');b.title='Delete selected drawing, or tap twice to clear all'},2500);return}
     snap();DR.list=[];DR.arm=0;b.classList.remove('armed');dsave();req()}});
 function dundo(){if(!DR.undo.length)return;DR.list=JSON.parse(DR.undo.pop());DR.sel=-1;dsave();req()}
 function ddel(){if(DR.sel<0)return;snap();DR.list.splice(DR.sel,1);DR.sel=-1;dsave();req()}
+
+// ===== price alerts =====
+const AL={list:[],sel:-1};
+try{AL.list=JSON.parse(localStorage.getItem('wick:alerts'))||[]}catch(e){}
+if(!Array.isArray(AL.list))AL.list=[];
+const asave=()=>{try{localStorage.setItem('wick:alerts',JSON.stringify(AL.list))}catch(e){}alist()};
+const curP=()=>bars.length?bars[bars.length-1].c:NaN;
+function afix(a){const p=a.s===st.sym.s?curP():GAME.priceOf(a.s);a.dir=isFinite(p)&&p>a.p?-1:1}
+function aadd(price){const a={s:st.sym.s,p:price,id:Date.now()+''+Math.random().toString(36).slice(2,6)};afix(a);AL.list.push(a);asave();
+  GAME.toast('Alert set','',`${a.s} ${a.dir>0?'rises to':'falls to'} ${fp(price)}`);
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+function adel(i){if(i==null)i=AL.sel;if(i<0||i>=AL.list.length)return;AL.list.splice(i,1);AL.sel=-1;asave();req()}
+function ahit(p){if(!XF||!bars.length)return -1;for(let i=AL.list.length-1;i>=0;i--){const a=AL.list[i];if(a.s===st.sym.s&&Math.abs(p.y-XF.Y(a.p))<6)return i}return -1}
+function drawAlerts(){const{Y,pw}=XF;ctx.font='600 11px "Chakra Petch",system-ui,sans-serif';ctx.textBaseline='bottom';ctx.textAlign='left';
+  AL.list.forEach((a,i)=>{if(a.s!==st.sym.s)return;const y=Math.round(Y(a.p))+.5,on=i===AL.sel;ctx.strokeStyle='#ff9f1c';ctx.fillStyle='#ff9f1c';ctx.lineWidth=on?2.4:1.4;ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.setLineDash([]);
+    const t=(a.dir>0?'▲ ':'▼ ')+'Alert '+fp(a.p);ctx.fillText(t,8,y-3);if(on){ctx.fillStyle='#fff';ctx.fillRect(pw/2-4,y-4,8,8)}});ctx.lineWidth=1}
+function alist(){const L=AL.list;$('#alN').textContent=L.length?L.length:'';
+  $('#alL').innerHTML=L.length?L.map((a,i)=>`<div class="al"><div><b>${esc(a.s)}</b><small>${a.dir>0?'Rises to':'Falls to'} ${fp(a.p)}</small></div><span class="k">${(()=>{const p=a.s===st.sym.s&&!REP.on?curP():GAME.priceOf(a.s);return isFinite(p)?((a.p/p-1)*100).toFixed(2)+'%':''})()}</span><button data-i="${i}" title="Delete alert" aria-label="Delete alert">✕</button></div>`).join(''):'<p>No alerts. Tap the bell at the bottom left of the chart, then tap a price.</p>'}
+$('#alL').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)adel(+b.dataset.i)});
+function acheck(){let hit=false;for(let i=AL.list.length-1;i>=0;i--){const a=AL.list[i];if(REP.on&&a.s===st.sym.s)continue;const p=a.s===st.sym.s?curP():GAME.priceOf(a.s);if(!isFinite(p))continue;
+  if(a.dir>0?p>=a.p:p<=a.p){AL.list.splice(i,1);hit=true;const msg=`${a.s} ${a.dir>0?'rose to':'fell to'} ${fp(a.p)}`;GAME.toast('Price alert!','lv',msg);GAME.alarm();
+    try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Wick price alert',{body:msg})}catch(e){}}}
+  if(hit){AL.sel=-1;asave();req()}}
+setInterval(acheck,1000);setInterval(alist,5000);alist();
+
+// ===== replay mode =====
+const rb=$('#repBar');
+function rsync(){$('#repBtn').setAttribute('aria-pressed',REP.on||REP.pick);rb.hidden=!(REP.on||REP.pick);$('#repPlay').textContent=REP.play?'Pause':'Play';$('#repSpd').textContent=REP.spd+'x';
+  for(const id of['#repPlay','#repStep','#repSpd'])$(id).disabled=!REP.on;$('#repWhen').textContent=REP.on?full(bars.length-1):'Tap a candle to start';cv.style.cursor=REP.pick?'cell':DR.tool?'copy':'crosshair'}
+function rstart(){const g=GAME.state();if(g.pos||g.boost){GAME.toast('Close your trade first','dn','Replay starts with no open trades');return}if(bars.length<60){GAME.toast('Not enough candles','dn');return}
+  REP.pick=true;DR.tool='';dsync();rsync();GAME.toast('Replay','lv','Tap a candle to rewind to it')}
+function rpick(x){const n=bars.length;let i=Math.round(view.end-(XF.pw-x)/view.bw);i=Math.max(50,Math.min(n-2,i));
+  GAME.repStart();REP.all=bars;REP.i=i;bars=bars.slice(0,i+1);REP.pick=false;REP.on=true;view.end=i+4;calc();rsync();req()}
+function rstep(){if(!REP.on)return;if(REP.i>=REP.all.length-1){rpause();GAME.toast('Caught up','lv','You reached the present. Press Exit to go live');return}
+  const n=bars.length,follow=view.end>=n-1;bars.push(REP.all[++REP.i]);if(follow)view.end+=1;calc();req();$('#repWhen').textContent=full(bars.length-1)}
+function rpause(){REP.play=0;clearInterval(REP.tm);rsync()}
+function rplay(){if(REP.play)return rpause();REP.play=1;clearInterval(REP.tm);REP.tm=setInterval(rstep,1000/REP.spd);rsync()}
+GAME.closeRep=noLoad=>{clearInterval(REP.tm);REP.play=0;const was=REP.on;REP.pick=false;if(was){REP.on=false;const all=REP.all;REP.all=null;GAME.repEnd();if(!noLoad){bars=all;if(st.sym.csv){calc();reset()}else load(st.sym,st.tf)}}rsync();req()};
+$('#repBtn').addEventListener('click',()=>{if(REP.on||REP.pick){const was=REP.on;GAME.closeRep();if(was)GAME.toast('Back to live','up','Replay trades were practice only')}else rstart()});
+$('#repPlay').addEventListener('click',rplay);$('#repStep').addEventListener('click',()=>{rpause();rstep()});
+$('#repSpd').addEventListener('click',()=>{const S5=[1,2,5,10,20];REP.spd=S5[(S5.indexOf(REP.spd)+1)%S5.length];if(REP.play){clearInterval(REP.tm);REP.tm=setInterval(rstep,1000/REP.spd)}rsync()});
+$('#repExit').addEventListener('click',()=>$('#repBtn').click());
+document.addEventListener('keydown',e=>{if(!REP.on||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;if(e.key==='ArrowRight'&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();rpause();rstep()}},{capture:true});
+cv.addEventListener('pointerdown',e=>{if(!REP.pick||!XF||e.button>0)return;const p=pos(e);if(p.x>XF.pw||p.y>XF.mainH)return;e.stopImmediatePropagation();rpick(p.x)},{capture:true});
+rsync();
 cv.addEventListener('pointerdown',e=>{if(!XF||!bars.length||e.button>0)return;const p=pos(e);if(p.x>XF.pw||p.y>XF.mainH)return;
+  if(DR.tool==='alert'){e.stopImmediatePropagation();aadd(XF.PY(p.y));DR.tool='';dsync();req();return}
   if(DR.tool){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}snap();const pt={t:x2t(p.x),p:XF.PY(p.y)};
     DR.list.push({type:DR.tool,a:pt,b:{...pt},c:DCOL[DR.col]});DR.sel=DR.list.length-1;
     if(DR.tool==='hline'){DR.tool='';dsync();dsave()}else DR.act={mode:'new',pid:e.pointerId,x:p.x,y:p.y};req();return}
-  const h=hit(p);
+  const ai=ahit(p);if(ai>=0){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}AL.sel=ai;DR.sel=-1;DR.act={mode:'alert',pid:e.pointerId,i:ai};req();return}
+  const h=hit(p);if(h)AL.sel=-1;
   if(h){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}snap();DR.sel=h.i;DR.act={mode:h.part,pid:e.pointerId,t:x2t(p.x),p:XF.PY(p.y),o:JSON.parse(JSON.stringify(DR.list[h.i]))};req()}
-  else if(DR.sel>=0){DR.sel=-1;req()}
+  else if(DR.sel>=0||AL.sel>=0){DR.sel=-1;AL.sel=-1;req()}
 },{capture:true});
 cv.addEventListener('pointermove',e=>{const p=pos(e);
   if(!DR.act||e.pointerId!==DR.act.pid){if(!DR.tool&&XF&&e.pointerType==='mouse'&&!e.buttons)cv.style.cursor=hit(p)?'move':'crosshair';return}
-  e.stopImmediatePropagation();mouse=p;const A=DR.act,d=DR.list[DR.sel];if(!d)return;const pt={t:x2t(p.x),p:XF.PY(p.y)};
+  e.stopImmediatePropagation();mouse=p;if(DR.act.mode==='alert'){const a=AL.list[DR.act.i];if(a)a.p=XF.PY(p.y);req();return}const A=DR.act,d=DR.list[DR.sel];if(!d)return;const pt={t:x2t(p.x),p:XF.PY(p.y)};
   if(A.mode==='new'||A.mode==='b')d.b=pt;else if(A.mode==='a')d.a=pt;
   else{const dt=pt.t-A.t,dp=pt.p-A.p;d.a={t:A.o.a.t+dt,p:A.o.a.p+dp};d.b={t:A.o.b.t+dt,p:A.o.b.p+dp}}
   req()},{capture:true});
-const dend=e=>{if(!DR.act||e.pointerId!==DR.act.pid)return;e.stopImmediatePropagation();const A=DR.act;DR.act=null;
+const dend=e=>{if(!DR.act||e.pointerId!==DR.act.pid)return;e.stopImmediatePropagation();const A=DR.act;DR.act=null;if(A.mode==='alert'){const a=AL.list[A.i];if(a){afix(a);asave()}req();return}
   if(A.mode==='new'){const p=pos(e);if(Math.hypot(p.x-A.x,p.y-A.y)<4){DR.list.pop();DR.undo.pop();DR.sel=-1}DR.tool='';dsync()}
   dsave();req()};
 cv.addEventListener('pointerup',dend,{capture:true});cv.addEventListener('pointercancel',dend,{capture:true});
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;
-  if((e.key==='Delete'||e.key==='Backspace')&&DR.sel>=0){e.preventDefault();ddel()}
+  if((e.key==='Delete'||e.key==='Backspace')&&(DR.sel>=0||AL.sel>=0)){e.preventDefault();AL.sel>=0?adel():ddel()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();dundo()}
-  else if(e.key==='Escape'&&(DR.tool||DR.sel>=0)){DR.tool='';DR.sel=-1;dsync();req()}});
+  else if(e.key==='Escape'&&(DR.tool||DR.sel>=0||AL.sel>=0)){DR.tool='';DR.sel=-1;AL.sel=-1;dsync();req()}});
 dsync();
 
 // ===== movable battle box =====
