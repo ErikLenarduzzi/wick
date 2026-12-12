@@ -293,6 +293,8 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #arena[data-mini] .fighter{width:96px}
 #arena[data-mini] .hpb{width:90px}
 #arena[data-mini] .hpn{font-size:11px}
+#posList{display:grid;gap:4px;margin-bottom:8px}#posList .plh{font-size:12px;color:var(--mute)}
+#posList .pt{display:flex;justify-content:space-between;gap:8px;min-height:32px;padding:0 8px;font-size:13px;border-width:1px;clip-path:none}#posList .pt.on{border-color:var(--cyan);box-shadow:inset 3px 0 0 var(--cyan)}#posList .pt b{font-variant-numeric:tabular-nums}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('wick:skin')||'dark'}catch(e){document.documentElement.dataset.skin='dark'}</script>
 </head>
@@ -973,6 +975,9 @@ function px(name,over){const key=name+JSON.stringify(over||{});if(URI[key])retur
 
 let S0=null;try{S0=JSON.parse(localStorage.getItem('wick:game'))}catch(e){}
 const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal:10000,start:10000,xp:0,pos:null,hist:[],badges:{},streak:0,best:0,day:'',dayN:0,tpRow:0,stops:0,shields:0},S0||{});
+if(!Array.isArray(S.ps))S.ps=S.pos?[S.pos]:[];delete S.pos;if(S.ps.length&&!S.ps.some(x=>x.t===S.focus))S.focus=S.ps[S.ps.length-1].t;
+const focusP=()=>S.ps.find(x=>x.t===S.focus)||S.ps[S.ps.length-1]||null;
+const MAXOPEN=5;
 const persist=()=>{if(REP.on)return;try{localStorage.setItem('wick:game',JSON.stringify(S))}catch(e){}};
 const fmt=p=>isFinite(p)?p.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:p>=1000?2:p>=10?3:p>=1?4:7}):'–';
 const usd=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1013,28 +1018,28 @@ function riskTx(){const sl=+$('#slIn').value||0,tp=+$('#tpIn').value||0,r=size*l
 $('#sizeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.v;for(const x of $('#sizeSeg').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);riskTx()});
 $('#slIn').addEventListener('input',riskTx);$('#tpIn').addEventListener('input',riskTx);
 function open(side){
-  if(S.pos){toast('One trade at a time','dn','Close your open trade first');return}
+  if(S.ps.length>=MAXOPEN){toast('Max '+MAXOPEN+' open trades','dn','Close one before opening another');return}
   if(st.sym.csv&&!REP.on){toast('Live symbols only','dn','Paper trades need a live price');return}if(REP.pick){toast('Pick a candle first','dn','Tap the chart to start the replay');return}
   const p=priceOf(st.sym.s);if(!isFinite(p))return;if(S.bal<1){toast('Out of funds','dn','Open Profile and press Start over to reset your $10,000');return}
   const sl=Math.max(0,+$('#slIn').value||0),tp=Math.max(0,+$('#tpIn').value||0),L=lvl(S.xp);
   const d=today();if(S.day!==d){S.day=d;S.dayN=0}S.dayN++;
   const margin=S.bal*size/(1+FEE*lev),notional=margin*lev,qty=notional/p,risk=size*lev*sl,fee=notional*FEE,past=lev>1&&sl>=90/lev;
-  S.pos={s:st.sym.s,side,entry:p,qty,q0:qty,lev,margin,liq:lev>1?p*(1-side*.9/lev):null,sl:sl?p*(1-side*sl/100):null,tp:tp?p*(1+side*tp/100):null,slPct:sl,trail:$('#trailIn').checked&&L>=2,be:$('#beIn').checked&&L>=3,half:$('#halfIn').checked&&L>=5,beDone:false,halfDone:false,realized:0,fee,t:Date.now(),plan:false};
+  const NP={s:st.sym.s,side,entry:p,qty,q0:qty,lev,margin,liq:lev>1?p*(1-side*.9/lev):null,sl:sl?p*(1-side*sl/100):null,tp:tp?p*(1+side*tp/100):null,slPct:sl,trail:$('#trailIn').checked&&L>=2,be:$('#beIn').checked&&L>=3,half:$('#halfIn').checked&&L>=5,beDone:false,halfDone:false,realized:0,fee,t:Math.max(Date.now(),...S.ps.map(x=>x.t+1)),plan:false};S.ps.push(NP);S.focus=NP.t;
   S.bal-=fee;if(sl){S.shields++;if(S.shields>=10)badge('shield10')}
   if(S.dayN>MAXDAY){S.streak=0;toast('Overheating','dn',`Trade ${S.dayN} today. No XP after ${MAXDAY} a day, take a break`)}
   else if(!sl){S.streak=0;toast('No shield!','dn','No stop set: no XP, streak reset')}
   else if(past){S.streak=0;toast('Shield past liquidation','dn','You would be liquidated before your stop. Tighten it or lower leverage')}
   else if(risk>2){S.streak=0;toast('Too much risk','dn',`Risking ${risk.toFixed(1)}% of balance. Keep it at 2% or less`)}
-  else{S.pos.plan=true;S.streak++;qev('plan3');if(tp>=sl*2)qev('rr2');S.best=Math.max(S.best,S.streak);const rr=tp>=sl*2;xp(10+(rr?5:0),rr?'Shield up · 2:1 target':'Shield up','up');
+  else{NP.plan=true;S.streak++;qev('plan3');if(tp>=sl*2)qev('rr2');S.best=Math.max(S.best,S.streak);const rr=tp>=sl*2;xp(10+(rr?5:0),rr?'Shield up · 2:1 target':'Shield up','up');
     if([3,6,10].includes(S.streak))setTimeout(()=>{toast('Boost x'+mult()+' XP','lv','Discipline streak '+S.streak);tune([659,880,1319])},700);if(S.streak>=10)badge('steady')}
-  qev('coins',st.sym.s);if(lev>=100)toast(lev+'x leverage','dn','Liquidation at '+fmt(S.pos.liq));tune(side>0?[440,660]:[660,440]);persist();hud();posBox();req();
+  qev('coins',st.sym.s);if(lev>=100)toast(lev+'x leverage','dn','Liquidation at '+fmt(NP.liq));tune(side>0?[440,660]:[660,440]);persist();hud();posBox();req();
 }
-function close(reason){
-  const P=S.pos;if(!P)return;const p=reason==='stop'?P.sl:reason==='target'?P.tp:reason==='liq'?P.liq:priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that symbol to close it');return}
+function close(reason,P){
+  P=P||focusP();if(!P)return;const p=reason==='stop'?P.sl:reason==='target'?P.tp:reason==='liq'?P.liq:priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that symbol to close it');return}
   let pnl=P.side*(p-P.entry)*P.qty-p*P.qty*FEE;if(reason==='liq')pnl=-P.margin*(P.qty/P.q0);S.bal+=pnl;
   const total=P.realized+pnl-P.fee,pct=total/(P.entry*P.q0)*100;
-  S.pos=null;S.hist.unshift({s:P.s,side:P.side,total,pct,reason,plan:P.plan,lev:P.lev||1,t:Date.now(),t0:P.t,entry:P.entry,exit:p});S.hist.length=Math.min(S.hist.length,60);
-  if(P.plan)S.planClosed++;if(total>0){qev('green');master(P.lev)}arenaEnd(reason==='target'||(reason==='manual'&&total>0)?'win':reason==='stop'?'stop':reason==='liq'?'liq':'lose');
+  S.ps=S.ps.filter(x=>x!==P);if(S.focus===P.t)S.focus=S.ps.length?S.ps[S.ps.length-1].t:null;S.hist.unshift({s:P.s,side:P.side,total,pct,reason,plan:P.plan,lev:P.lev||1,t:Date.now(),t0:P.t,entry:P.entry,exit:p});S.hist.length=Math.min(S.hist.length,60);
+  if(P.plan)S.planClosed++;if(total>0){qev('green');master(P.lev)}if(AR.id==='p'+P.t)arenaEnd(reason==='target'||(reason==='manual'&&total>0)?'win':reason==='stop'?'stop':reason==='liq'?'liq':'lose');
   if(reason==='liq'){S.liqs++;rekt('K.O.!',P.lev+'x '+P.s+' · '+sgn(total))}else toast(sgn(total),total>=0?'up':'dn',(reason==='target'?'Target hit':reason==='stop'?'Shield hit':'Closed')+' · '+P.s);
   if(reason==='target'){S.tpRow++;tune([523,659,784,1047]);qev('target');if(P.plan)setTimeout(()=>xp(30,'Target hit, plan executed','up'),500);if(S.tpRow>=3)badge('sniper')}
   else if(reason==='stop'){S.tpRow=0;tune([330,262,196]);if(P.plan){S.stops++;qev('stopok');setTimeout(()=>xp(15,'Stuck to the plan'),500);if(S.stops>=5)badge('iron')}}
@@ -1042,30 +1047,34 @@ function close(reason){
   badge('first');if(S.bal>=S.start*1.05)badge('green');bossHit(P,reason,total);
   persist();hud();posBox();req();
 }
-function check(){
-  const P=S.pos;if(!P)return;const p=priceOf(P.s);if(!isFinite(p))return;const sd=P.side;
+function check(){if(!S.ps.length)return;for(const P of S.ps.slice())check1(P);posBox();persist()}
+function check1(P){
+  const p=priceOf(P.s);if(!isFinite(p))return;const sd=P.side;
   if(P.trail&&P.sl!=null){const ns=p*(1-sd*P.slPct/100);P.sl=sd>0?Math.max(P.sl,ns):Math.min(P.sl,ns)}
   if(P.be&&!P.beDone&&P.sl!=null&&sd*(p-P.entry)>=P.entry*P.slPct/100){P.beDone=true;P.sl=sd>0?Math.max(P.sl,P.entry):Math.min(P.sl,P.entry);toast('Break-even shield','up','Your stop moved to entry. Risk-free now');tune([660,880])}
   if(P.half&&!P.halfDone&&P.tp!=null&&sd*(p-(P.entry+(P.tp-P.entry)/2))>=0){P.halfDone=true;const q=P.qty/2,g=sd*(p-P.entry)*q-p*q*FEE;S.bal+=g;P.realized+=g;P.qty-=q;toast('Half taken',g>=0?'up':'dn',sgn(g)+' banked');tune([784,988])}
-  if(P.sl!=null&&sd*(p-P.sl)<=0)return close('stop');
-  if(P.liq!=null&&sd*(p-P.liq)<=0)return close('liq');
-  if(P.tp!=null&&sd*(p-P.tp)>=0)return close('target');
-  posBox(p);persist();
+  if(P.sl!=null&&sd*(p-P.sl)<=0)return close('stop',P);
+  if(P.liq!=null&&sd*(p-P.liq)<=0)return close('liq',P);
+  if(P.tp!=null&&sd*(p-P.tp)>=0)return close('target',P);
 }
-function posBox(p){
-  const P=S.pos,box=$('#posBox');let eq=S.bal;
-  if(!P){box.hidden=true;$('#eq').textContent=usd(eq);$('#eq').className='';return}
-  p=p??priceOf(P.s);const u=isFinite(p)?P.side*(p-P.entry)*P.qty:0;eq+=u;
-  box.hidden=false;if(!$('#posInfo'))box.innerHTML='<div id="posInfo"></div><div id="pcRow"><span>Close part</span><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f=".75">75%</button></div><button id="closeBtn">Close all</button>';
+function posBox(){
+  const box=$('#posBox'),L=S.ps,P=focusP();let eq=S.bal,ut=0;
+  for(const x of L){const q=priceOf(x.s);if(isFinite(q))ut+=x.side*(q-x.entry)*x.qty}eq+=ut;
+  $('#eq').textContent=usd(eq);$('#eq').className=L.length?(ut>=0?'upc':'dnc'):'';
+  if(!P){box.hidden=true;return}
+  box.hidden=false;if(!$('#posInfo'))box.innerHTML='<div id="posList"></div><div id="posInfo"></div><div id="pcRow"><span>Close part</span><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f=".75">75%</button></div><button id="closeBtn">Close this trade</button>';
+  const key=L.map(x=>x.t).join()+'|'+P.t;
+  if(box.dataset.k!==key){box.dataset.k=key;$('#posList').innerHTML=L.length>1?`<div class="plh">Open trades ${L.length}/${MAXOPEN}${L.length>1?' · tap one to focus it':''}</div>`+L.map(x=>`<button class="pt${x===P?' on':''}" data-t="${x.t}"><span>${x.side>0?'Long':'Short'} ${esc(x.s)}${x.lev>1?' '+x.lev+'x':''}</span><b data-u="${x.t}"></b></button>`).join(''):''}
+  for(const x of L){const el=box.querySelector(`[data-u="${x.t}"]`);if(!el)continue;const q=priceOf(x.s),u=isFinite(q)?x.side*(q-x.entry)*x.qty:NaN;el.textContent=isFinite(u)?sgn(u):'–';el.className=u>=0?'upc':'dnc'}
+  const p=priceOf(P.s),u=isFinite(p)?P.side*(p-P.entry)*P.qty:0;
   $('#posInfo').innerHTML=`<div class="r"><b>${P.side>0?'Long':'Short'} ${esc(P.s)}</b><span class="k">${P.plan?'On plan':'Off plan'}</span></div>
   <div class="r"><span class="pl ${u>=0?'upc':'dnc'}">${sgn(u)}</span><span>${isFinite(p)?fmt(p):'Price paused'}</span></div>
   <div class="r"><span class="k">Entry</span><span>${fmt(P.entry)}</span></div>${P.qty<P.q0-1e-12?`<div class="r"><span class="k">Still open</span><span>${Math.round(P.qty/P.q0*100)}%</span></div><div class="r"><span class="k">Banked</span><span class="${P.realized>=0?'upc':'dnc'}">${sgn(P.realized)}</span></div>`:''}
   <div class="r"><span class="k">Shield</span><span class="dnc">${P.sl!=null?fmt(P.sl):'None'}</span></div>
   ${P.lev>1?`<div class="r"><span class="k">Leverage</span><span>${P.lev}x</span></div><div class="r"><span class="k">Liquidation</span><span class="dnc"><b>${fmt(P.liq)}</b></span></div>`:''}<div class="r"><span class="k">Target</span><span class="upc">${P.tp!=null?fmt(P.tp):'None'}</span></div>`;
-  $('#eq').textContent=usd(eq);$('#eq').className=u>=0?'upc':'dnc';
 }
-$('#posBox').addEventListener('click',e=>{if(e.target.id==='closeBtn')close('manual');const b=e.target.closest('button[data-f]');if(b)pclose(+b.dataset.f)});
-function pclose(f){const P=S.pos;if(!P)return;const p=priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that symbol to close it');return}const q=P.qty*f;if((P.qty-q)*p<1)return close('manual');const g=P.side*(p-P.entry)*q-p*q*FEE;S.bal+=g;P.realized+=g;P.qty-=q;toast(sgn(g),g>=0?'up':'dn','Closed '+Math.round(f*100)+'% · '+Math.round(P.qty/P.q0*100)+'% still open');tune(g>=0?[660,880]:[440,330]);persist();hud();posBox(p);req()}
+$('#posBox').addEventListener('click',e=>{if(e.target.id==='closeBtn')close('manual');const pt=e.target.closest('button.pt');if(pt){const x=S.ps.find(y=>y.t===+pt.dataset.t);if(x){S.focus=x.t;persist();posBox();if(x.s!==st.sym.s){const m=SYMS.find(y=>y.s===x.s);if(m)load(m,st.tf)}req()}}const b=e.target.closest('button[data-f]');if(b)pclose(+b.dataset.f)});
+function pclose(f){const P=focusP();if(!P)return;const p=priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that symbol to close it');return}const q=P.qty*f;if((P.qty-q)*p<1)return close('manual',P);const g=P.side*(p-P.entry)*q-p*q*FEE;S.bal+=g;P.realized+=g;P.qty-=q;toast(sgn(g),g>=0?'up':'dn','Closed '+Math.round(f*100)+'% · '+Math.round(P.qty/P.q0*100)+'% still open');tune(g>=0?[660,880]:[440,330]);persist();hud();posBox();req()}
 $('#longBtn').addEventListener('click',()=>open(1));$('#shortBtn').addEventListener('click',()=>open(-1));
 setInterval(check,500);
 // stats
@@ -1079,7 +1088,7 @@ function stats(){
   <h4>Stats</h4><div class="sg">${cells.map(c=>`<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
   <h4>Armory</h4><div class="arm">${WEP.map((w,i)=>`<div><img src="${px(w[2])}" alt=""><b>${w[1]}</b><span>${w[0]}x${WEP[i+1]?' to '+(WEP[i+1][0]-1)+'x':' and up'}</span><span>${(S.mastery||{})[w[1]]||0} wins</span></div>`).join('')}<div><img src="${heroURI()}" alt=""><b>Armor</b><span>${RANKS[S.rank][0]} armor</span><span>Changes color each rank</span></div></div>
   <h4>Badges</h4><div class="bg">${Object.entries(BADGES).map(([k,b])=>`<div class="${S.badges[k]?'got':''}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div>
-  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your past trades on a coin show on its chart: a triangle where you opened (up for long, down for short) and a square where you closed, green for a win and pink for a loss. Turn on Labels to see the profit or loss</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Big coins have their own monster (golem, wraith, slime, pup, drake), other coins send a Bear when you go long and a Bull when you go short. Each day one coin is the daily boss: win 3 hits on it for +150 XP and 2 boost tokens. Replay trades are practice and earn nothing. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
+  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your past trades on a coin show on its chart: a triangle where you opened (up for long, down for short) and a square where you closed, green for a win and pink for a loss. Turn on Labels to see the profit or loss</li><li>You can hold up to 5 trades at once. Tap a trade in the list to focus it: the fight, the chart lines and the close buttons follow the focused trade</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Big coins have their own monster (golem, wraith, slime, pup, drake), other coins send a Bear when you go long and a Bull when you go short. Each day one coin is the daily boss: win 3 hits on it for +150 XP and 2 boost tokens. Replay trades are practice and earn nothing. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
   <h4>Recent trades</h4>${h.length?`<table id="hist">${h.slice(0,10).map(x=>`<tr><td>${esc(x.s)}</td><td>${x.side>0?'Long':'Short'}</td><td>${({target:'Target',stop:'Shield',liq:'K.O.',boost:'Boost'})[x.reason]||'Manual'}</td><td class="${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</td><td>${x.plan?'On plan':'Off plan'}</td></tr>`).join('')}</table>`:'<p class="k">No trades yet. Set a shield and hit Long or Short.</p>'}`;
 }
 let armed=false;
@@ -1087,9 +1096,9 @@ $('#statsBtn').addEventListener('click',()=>{stats();armed=false;$('#resetAcct')
 $('#statsX').addEventListener('click',()=>$('#stats').hidden=true);
 $('#stats').addEventListener('click',e=>{if(e.target.id==='stats')$('#stats').hidden=true});
 $('#resetAcct').addEventListener('click',()=>{if(!armed){armed=true;$('#resetAcct').textContent='Tap again: balance, trades and rank go back to Rookie (keeps XP and badges)';return}
-  Object.assign(S,{boost:null,bal:10000,start:10000,pos:null,hist:[],streak:0,best:0,dayN:0,tpRow:0,stops:0,rank:0,planClosed:0});persist();hud();posBox();stats();armed=false;$('#resetAcct').textContent='Start over with $10,000';toast('Fresh start','lv','$10,000 paper balance · Rank back to Rookie');req()});
+  Object.assign(S,{boost:null,bal:10000,start:10000,ps:[],focus:null,hist:[],streak:0,best:0,dayN:0,tpRow:0,stops:0,rank:0,planClosed:0});persist();hud();posBox();stats();armed=false;$('#resetAcct').textContent='Start over with $10,000';toast('Fresh start','lv','$10,000 paper balance · Rank back to Rookie');req()});
 GAME.notice=(t,k,sub)=>{if(!st.on.lbl)return;toast(t,k,sub);tune(k==='up'?[660,880]:k==='dn'?[440,330]:[550]);if(GAME.aiLog)GAME.aiLog(t+': '+sub)};
-GAME.state=()=>({pos:S.pos,boost:S.boost,bal:S.bal});
+GAME.state=()=>({pos:S.ps.length?S.ps:null,boost:S.boost,bal:S.bal});
 // chart layer
 const FX={key:'',prev:NaN,t:0,hiT:0,loT:0,rsi:NaN,parts:[]};
 const tag=(y,txt,col,pw)=>{ctx.font='600 12px "Chakra Petch",system-ui,sans-serif';const w=ctx.measureText(txt).width+12;ctx.fillStyle=col;ctx.fillRect(pw-w-6,y-10,w,20);ctx.fillStyle='#120a22';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,pw-w,y)};
@@ -1115,12 +1124,12 @@ GAME.draw=(X,Y,n,pw,lc)=>{
       if(st.on.lbl){ctx.fillStyle=col;ctx.textAlign='left';ctx.fillText(sgn(h.total),xb+8,yb)}}
     ctx.lineWidth=1}
   // position
-  const P=S.pos;
-  if(P&&P.s===st.sym.s){const ye=Y(P.entry);
+  const FP=focusP();
+  for(const P of S.ps){if(P.s!==st.sym.s)continue;const ye=Y(P.entry),fo=P===FP;ctx.globalAlpha=fo?1:.55;
     if(P.tp!=null){const yt=Y(P.tp);ctx.fillStyle='rgba(140,255,63,.07)';ctx.fillRect(0,Math.min(ye,yt),pw,Math.abs(yt-ye))}
     if(P.sl!=null){const ys=Y(P.sl);ctx.fillStyle='rgba(255,61,129,.08)';ctx.fillRect(0,Math.min(ye,ys),pw,Math.abs(ys-ye))}
     ctx.lineWidth=1.5;for(const[v,c,t]of[[P.entry,C.cross,'Entry '],[P.sl,C.dn,'Shield '],[P.tp,C.up,'Target '],[P.liq,'#ff1f5a','LIQUIDATION ']]){if(v==null)continue;const yy=Math.round(Y(v))+.5;ctx.strokeStyle=c;ctx.setLineDash(t==='Entry '?[]:[6,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);tag(yy,(st.on.lbl?t:'')+fmt(v),c,pw)}
-    ctx.lineWidth=1;check()}
+    ctx.lineWidth=1;ctx.globalAlpha=1}
   GAME.boostDraw(X,Y,n,pw);
   // glow + particles
   if(!st.sym.csv){ctx.save();ctx.shadowColor=lc;ctx.shadowBlur=14;ctx.fillStyle=lc;ctx.fillRect(x-3,y-3,6,6);ctx.restore()}
@@ -1129,7 +1138,7 @@ GAME.draw=(X,Y,n,pw,lc)=>{
   $('#bigp').textContent=fp(last.c);
   const on=isFinite(rsi)?Math.round(rsi/5):0;[...$('#meter').children].forEach((c,i)=>{c.className=i<on?('on'+(rsi>=70?' hot':rsi<=30?' cold':'')):''});
   $('#pwt').textContent=isFinite(rsi)?(rsi>=70?'Hot ':rsi<=30?'Cold ':'')+rsi.toFixed(0):'–';$('#pwt').style.color=rsi>=70?'var(--dn)':rsi<=30?'var(--up)':'var(--cyan)';
-  if(!P||P.s!==st.sym.s)posBox();
+  posBox();
 };
 
 // ===== leverage, boost, ranks, quests =====
@@ -1194,7 +1203,7 @@ const anim=(sel,c)=>{const e=$(sel);e.classList.remove('dmg','hit');void e.offse
 const cl01=v=>Math.max(0,Math.min(1,isFinite(v)?v:1));
 function arena(){
   if(Date.now()<AR.until)return;
-  const el=$('#arena'),B=S.boost,P=S.pos;
+  const el=$('#arena'),B=S.boost,P=focusP();
   const T=B?{s:B.s,side:B.side,entry:B.entry,lev:B.lev,boss:1,id:'b'+B.end}:P?{s:P.s,side:P.side,entry:P.entry,lev:P.lev||1,tp:P.tp,sl:P.sl,liq:P.liq,id:'p'+P.t}:null;
   if(!T){el.hidden=true;AR.id='';return}
   const p=priceOf(T.s);if(!isFinite(p))return;
@@ -1267,7 +1276,7 @@ function bossHit(P,reason,total){if(REP.on||P.rep)return;const B=bossToday();if(
 function bossCard(){const B=bossToday(),el=$('#bossCard');el.className=B.done?'done':'';
   el.innerHTML=`<img src="${px('dragon',B.done?{M:'#565c76',N:'#2a2d3a'}:BOSSPAL)}" alt=""><span><b>${B.done?'Boss defeated':'Daily boss · '+esc(B.s)}</b>${B.done?'<small>New boss tomorrow. +150 XP and 2 tokens earned</small>':`<span class="bhp">${[0,1,2].map(i=>`<i class="${i<B.hp?'':'x'}"></i>`).join('')}</span><small>Win a trade on ${esc(baseOf(B.s))} to hit it. Target hit on plan hits twice</small>`}</span>`}
 $('#bossCard').addEventListener('click',()=>{const B=bossToday();if(B.done||st.sym.s===B.s)return;const m=SYMS.find(x=>x.s===B.s);if(m)load(m,st.tf)});
-GAME.priceOf=priceOf;GAME.toast=toast;GAME.state=()=>({pos:S.pos,boost:S.boost,bal:S.bal});
+GAME.priceOf=priceOf;GAME.toast=toast;GAME.state=()=>({pos:S.ps.length?S.ps:null,boost:S.boost,bal:S.bal});
 GAME.repStart=()=>{REP.snap=JSON.stringify(S)};
 GAME.repEnd=()=>{if(REP.snap){const o=JSON.parse(REP.snap);for(const k of Object.keys(S))if(!(k in o))delete S[k];Object.assign(S,o);REP.snap=null}AR.id='';AR.until=0;hud();posBox();boostLive();recent();arena();req()};
 {const m3=GAME.more2;GAME.more2=()=>{m3();bossCard()}}
