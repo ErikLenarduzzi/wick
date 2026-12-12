@@ -338,6 +338,7 @@ footer{font-size:11px}
 .go button{min-height:52px}
 #posList .pt,#pcRow button,#addRow button{min-height:40px}
 }
+#tpsl{display:grid;gap:6px;margin:8px 0;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#tpsl .ed{display:grid;gap:4px}#tpsl label{display:grid;gap:2px;font-size:12px;color:var(--mute)}#tpsl input{min-height:34px;font-size:14px;width:100%}#tpsl .q{display:flex;gap:3px}#tpsl .q button{flex:1;min-height:34px;padding:0 7px;font-size:12px;clip-path:none;border-width:1px}#tpsl small{font-size:11px}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('wick:skin')||'dark'}catch(e){document.documentElement.dataset.skin='dark'}</script>
 </head>
@@ -1037,6 +1038,7 @@ function px(name,over){const key=name+JSON.stringify(over||{});if(URI[key])retur
 let S0=null;try{S0=JSON.parse(localStorage.getItem('wick:game'))}catch(e){}
 const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal:10000,start:10000,xp:0,pos:null,hist:[],badges:{},streak:0,best:0,day:'',dayN:0,tpRow:0,stops:0,shields:0},S0||{});
 if(!Array.isArray(S.ps))S.ps=S.pos?[S.pos]:[];delete S.pos;if(S.ps.length&&!S.ps.some(x=>x.t===S.focus))S.focus=S.ps[S.ps.length-1].t;
+S.ps.forEach(x=>delete x._drag);
 const focusP=()=>S.ps.find(x=>x.t===S.focus)||S.ps[S.ps.length-1]||null;
 const MAXOPEN=5;
 const persist=()=>{if(REP.on)return;try{localStorage.setItem('wick:game',JSON.stringify(S))}catch(e){}};
@@ -1110,7 +1112,7 @@ function close(reason,P){
   persist();hud();posBox();req();
 }
 function check(){if(!S.ps.length)return;for(const P of S.ps.slice())check1(P);posBox();persist()}
-function check1(P){
+function check1(P){if(P._drag)return;
   const p=priceOf(P.s);if(!isFinite(p))return;const sd=P.side;
   if(P.trail&&P.sl!=null){const ns=p*(1-sd*P.slPct/100);P.sl=sd>0?Math.max(P.sl,ns):Math.min(P.sl,ns)}
   if(P.be&&!P.beDone&&P.sl!=null&&sd*(p-P.entry)>=P.entry*P.slPct/100){P.beDone=true;P.sl=sd>0?Math.max(P.sl,P.entry):Math.min(P.sl,P.entry);toast('Break-even shield','up','Your stop moved to entry. Risk-free now');tune([660,880])}
@@ -1124,11 +1126,12 @@ function posBox(){
   for(const x of L){const q=priceOf(x.s);if(isFinite(q))ut+=x.side*(q-x.entry)*x.qty}eq+=ut;
   $('#eq').textContent=usd(eq);$('#eq').className=L.length?(ut>=0?'upc':'dnc'):'';
   if(!P){box.hidden=true;return}
-  box.hidden=false;if(!$('#posInfo'))box.innerHTML='<div id="posList"></div><div id="posInfo"></div><div id="pcRow"><span>Close part</span><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f=".75">75%</button></div><div id="addRow"><span>Add to trade (DCA)</span><button id="addBtn" title="Add more at the current price using your Size setting. Your entry becomes the average"></button></div><button id="closeBtn">Close this trade</button>';
+  box.hidden=false;if(!$('#posInfo'))box.innerHTML='<div id="posList"></div><div id="posInfo"></div><div id="pcRow"><span>Close part</span><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f=".75">75%</button></div><div id="tpsl"><div class="ed"><label>Target<input id="edTp" type="number" step="any" inputmode="decimal" placeholder="None"></label><span class="q"><button data-q="tp" data-v="1">+1%</button><button data-q="tp" data-v="2">+2%</button><button data-q="tp" data-v="5">+5%</button><button data-q="tp" data-v="0" title="Remove target">✕</button></span></div><div class="ed"><label>Stop<input id="edSl" type="number" step="any" inputmode="decimal" placeholder="None"></label><span class="q"><button data-q="sl" data-v="1">-1%</button><button data-q="sl" data-v="2">-2%</button><button data-q="be" title="Move stop to your entry price">Break-even</button></span></div><small class="k">Or drag the green and pink lines on the chart</small></div><div id="addRow"><span>Add to trade (DCA)</span><button id="addBtn" title="Add more at the current price using your Size setting. Your entry becomes the average"></button></div><button id="closeBtn">Close this trade</button>';
   const key=L.map(x=>x.t).join()+'|'+P.t;
   if(box.dataset.k!==key){box.dataset.k=key;$('#posList').innerHTML=L.length>1?`<div class="plh">Open trades ${L.length}/${MAXOPEN}${L.length>1?' · tap one to focus it':''}</div>`+L.map(x=>`<button class="pt${x===P?' on':''}" data-t="${x.t}"><span>${x.side>0?'Long':'Short'} ${esc(x.s)}${x.lev>1?' '+x.lev+'x':''}</span><b data-u="${x.t}"></b></button>`).join(''):''}
   for(const x of L){const el=box.querySelector(`[data-u="${x.t}"]`);if(!el)continue;const q=priceOf(x.s),u=isFinite(q)?x.side*(q-x.entry)*x.qty:NaN;el.textContent=isFinite(u)?sgn(u):'–';el.className=u>=0?'upc':'dnc'}
-  const p=priceOf(P.s),u=isFinite(p)?P.side*(p-P.entry)*P.qty:0;$('#addBtn').textContent='+'+Math.round(size*100)+'% of balance';
+  const p=priceOf(P.s),u=isFinite(p)?P.side*(p-P.entry)*P.qty:0;for(const[id,k]of[['#edTp','tp'],['#edSl','sl']]){const el=$(id);if(document.activeElement!==el&&el.dataset.t!==String(P.t)+P[k]){el.value=P[k]!=null?+P[k].toPrecision(7):'';el.dataset.t=String(P.t)+P[k]}}
+  $('#tpsl .q [data-q=tp][data-v="1"]').textContent=P.side>0?'+1%':'-1%';$('#tpsl .q [data-q=tp][data-v="2"]').textContent=P.side>0?'+2%':'-2%';$('#tpsl .q [data-q=tp][data-v="5"]').textContent=P.side>0?'+5%':'-5%';$('#tpsl .q [data-q=sl][data-v="1"]').textContent=P.side>0?'-1%':'+1%';$('#tpsl .q [data-q=sl][data-v="2"]').textContent=P.side>0?'-2%':'+2%';$('#addBtn').textContent='+'+Math.round(size*100)+'% of balance';
   $('#posInfo').innerHTML=`<div class="r"><b>${P.side>0?'Long':'Short'} ${esc(P.s)}</b><span class="k">${P.plan?'On plan':'Off plan'}</span></div>
   <div class="r"><span class="pl ${u>=0?'upc':'dnc'}">${sgn(u)}</span><span>${isFinite(p)?fmt(p):'Price paused'}</span></div>
   <div class="r"><span class="k">${P.adds?'Avg entry · '+(P.adds+1)+' buys':'Entry'}</span><span>${fmt(P.entry)}</span></div>${P.qty<P.q0-1e-12?`<div class="r"><span class="k">Still open</span><span>${Math.round(P.qty/P.q0*100)}%</span></div><div class="r"><span class="k">Banked</span><span class="${P.realized>=0?'upc':'dnc'}">${sgn(P.realized)}</span></div>`:''}
@@ -1136,6 +1139,16 @@ function posBox(){
   ${P.lev>1?`<div class="r"><span class="k">Leverage</span><span>${P.lev}x</span></div><div class="r"><span class="k">Liquidation</span><span class="dnc"><b>${fmt(P.liq)}</b></span></div>`:''}<div class="r"><span class="k">Target</span><span class="upc">${P.tp!=null?fmt(P.tp):'None'}</span></div>`;
 }
 $('#posBox').addEventListener('click',e=>{if(e.target.id==='closeBtn')close('manual');if(e.target.id==='addBtn')addTo();const pt=e.target.closest('button.pt');if(pt){const x=S.ps.find(y=>y.t===+pt.dataset.t);if(x){S.focus=x.t;persist();posBox();if(x.s!==st.sym.s){const m=SYMS.find(y=>y.s===x.s);if(m)load(m,st.tf)}req()}}const b=e.target.closest('button[data-f]');if(b)pclose(+b.dataset.f)});
+function setLvl(P,k,v,quiet){const p=priceOf(P.s);if(v==null||v===''||!(+v>0)){P[k]=null;if(!quiet)toast(k==='tp'?'Target removed':'Stop removed','dn');persist();posBox();req();return true}v=+v;
+  if(isFinite(p)){const bad=k==='tp'?P.side*(v-p)<=0:P.side*(p-v)<=0;if(bad){if(!quiet)toast(k==='tp'?'Target is on the wrong side':'Stop is on the wrong side','dn',k==='tp'?(P.side>0?'A long target goes above the price':'A short target goes below the price'):(P.side>0?'A long stop goes below the price':'A short stop goes above the price'));posBox();return false}}
+  P[k]=v;if(k==='sl'&&isFinite(p)){P.slPct=Math.abs(p-v)/p*100;if(P.liq!=null&&P.side*(v-P.liq)<=0&&!quiet)toast('Stop past liquidation','dn','You would be liquidated first at '+fmt(P.liq))}
+  if(!quiet){toast(k==='tp'?'Target moved':'Stop moved',k==='tp'?'up':'',fmt(v));tune([660,880])}AR.id='';persist();posBox();req();return true}
+GAME.posHit=y=>{const L=GAME.lines||[];let best=null;for(const l of L)if(Math.abs(l.y-y)<7&&(!best||Math.abs(l.y-y)<Math.abs(best.y-y)))best=l;return best};
+GAME.posSet=(h,v,done)=>{if(!done){h.P._drag=1;h.P[h.k]=v;req();return}delete h.P._drag;if(!setLvl(h.P,h.k,v)){h.P[h.k]=h.o;req()}else{S.focus=h.P.t;posBox()}};
+$('#posBox').addEventListener('change',e=>{const P=focusP();if(!P)return;if(e.target.id==='edTp')setLvl(P,'tp',e.target.value);if(e.target.id==='edSl')setLvl(P,'sl',e.target.value)});
+$('#posBox').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#posBox').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const P=focusP();if(!P)return;const p=priceOf(P.s);if(!isFinite(p))return;const v=+b.dataset.v;
+  if(b.dataset.q==='be')setLvl(P,'sl',P.entry);else if(b.dataset.q==='tp')setLvl(P,'tp',v?p*(1+P.side*v/100):null);else setLvl(P,'sl',p*(1-P.side*v/100))});
 function addTo(){const P=focusP();if(!P)return;const p=priceOf(P.s);if(!isFinite(p)){toast('No price yet','dn','Open that coin to add to it');return}if(S.bal<1){toast('Out of funds','dn');return}
   const m=S.bal*size/(1+FEE*P.lev),q=m*P.lev/p,fee=m*P.lev*FEE,ne=(P.entry*P.qty+p*q)/(P.qty+q);
   P.entry=ne;P.qty+=q;P.q0+=q;P.margin+=m;P.fee+=fee;S.bal-=fee;P.adds=(P.adds||0)+1;if(P.lev>1)P.liq=ne*(1-P.side*.9/P.lev);
@@ -1174,7 +1187,7 @@ function stats(){
   <h4>Stats</h4><div class="sg">${cells.map(c=>`<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
   <h4>Armory</h4><div class="arm">${WEP.map((w,i)=>`<div><img src="${px(w[2])}" alt=""><b>${w[1]}</b><span>${w[0]}x${WEP[i+1]?' to '+(WEP[i+1][0]-1)+'x':' and up'}</span><span>${(S.mastery||{})[w[1]]||0} wins</span></div>`).join('')}<div><img src="${heroURI()}" alt=""><b>Armor</b><span>${RANKS[S.rank][0]} armor</span><span>Changes color each rank</span></div></div>
   <h4>Badges</h4><div class="bg">${Object.entries(BADGES).map(([k,b])=>`<div class="${S.badges[k]?'got':''}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div>
-  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your past trades on a coin show on its chart: a triangle where you opened (up for long, down for short) and a square where you closed, green for a win and pink for a loss. Turn on Labels to see the profit or loss</li><li>Order types: Market opens now. Limit waits for a better price (a buy below the price, a sell above it). Stop waits for a breakout (a buy above the price, a sell below it). Pending orders show as dashed lines and can be cancelled from the list</li><li>Add to trade (DCA) buys more of the focused trade at the current price, using your Size setting. Your entry becomes the average price, and with leverage the liquidation line moves with it</li><li>You can hold up to 5 trades at once. Tap a trade in the list to focus it: the fight, the chart lines and the close buttons follow the focused trade</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Big coins have their own monster (golem, wraith, slime, pup, drake), other coins send a Bear when you go long and a Bull when you go short. Each day one coin is the daily boss: win 3 hits on it for +150 XP and 2 boost tokens. Replay trades are practice and earn nothing. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
+  <h4>How to earn XP</h4><ul><li>Open a trade with a stop and risk 2% or less: +10 XP, +5 more for a 2:1 target</li><li>Target hit on a planned trade: +30 XP. Stopped out on plan: +15 XP, because sticking to the plan is the skill</li><li>Discipline streak of 3, 6 and 10 planned trades boosts XP to x1.5, x2 and x3</li><li>No stop, too much risk, or more than ${MAXDAY} trades a day earns nothing and resets the streak</li><li>Your past trades on a coin show on its chart: a triangle where you opened (up for long, down for short) and a square where you closed, green for a win and pink for a loss. Turn on Labels to see the profit or loss</li><li>Order types: Market opens now. Limit waits for a better price (a buy below the price, a sell above it). Stop waits for a breakout (a buy above the price, a sell below it). Pending orders show as dashed lines and can be cancelled from the list</li><li>Change your target and stop any time: drag the green target line or pink stop line on the chart, type a price in the trade box, or use the quick buttons. Break-even moves your stop to your entry</li><li>Add to trade (DCA) buys more of the focused trade at the current price, using your Size setting. Your entry becomes the average price, and with leverage the liquidation line moves with it</li><li>You can hold up to 5 trades at once. Tap a trade in the list to focus it: the fight, the chart lines and the close buttons follow the focused trade</li><li>Your health is the distance to liquidation: hit zero and it is a K.O. The blue mark on your health bar is your shield (stop)</li><li>Every trade is a fight. Big coins have their own monster (golem, wraith, slime, pup, drake), other coins send a Bear when you go long and a Bull when you go short. Each day one coin is the daily boss: win 3 hits on it for +150 XP and 2 boost tokens. Replay trades are practice and earn nothing. Moving toward your target hurts the monster, moving toward your stop hurts you. Your leverage picks your weapon</li><li>Boost mode: timed 100x to 1000x rounds with 2% of balance. Each round costs a boost token. Earn tokens from daily quests and rank ups. Boost rounds never count toward your streak</li><li>Levels unlock power-ups: trailing shield (LV 2), break-even shield (LV 3), half-take (LV 5)</li></ul>
   <h4>Recent trades</h4>${h.length?`<table id="hist">${h.slice(0,10).map(x=>`<tr><td>${esc(x.s)}</td><td>${x.side>0?'Long':'Short'}</td><td>${({target:'Target',stop:'Shield',liq:'K.O.',boost:'Boost'})[x.reason]||'Manual'}</td><td class="${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</td><td>${x.plan?'On plan':'Off plan'}</td></tr>`).join('')}</table>`:'<p class="k">No trades yet. Set a shield and hit Long or Short.</p>'}`;
 }
 let armed=false;
@@ -1210,8 +1223,8 @@ GAME.draw=(X,Y,n,pw,lc)=>{
       if(st.on.lbl){ctx.fillStyle=col;ctx.textAlign='left';ctx.fillText(sgn(h.total),xb+8,yb)}}
     ctx.lineWidth=1}
   // position
-  const FP=focusP();
-  for(const P of S.ps){if(P.s!==st.sym.s)continue;const ye=Y(P.entry),fo=P===FP;ctx.globalAlpha=fo?1:.55;
+  const FP=focusP();GAME.lines=[];
+  for(const P of S.ps){if(P.s!==st.sym.s)continue;for(const k of['sl','tp'])if(P[k]!=null)GAME.lines.push({P,k,y:Y(P[k])});const ye=Y(P.entry),fo=P===FP;ctx.globalAlpha=fo?1:.55;
     if(P.tp!=null){const yt=Y(P.tp);ctx.fillStyle='rgba(140,255,63,.07)';ctx.fillRect(0,Math.min(ye,yt),pw,Math.abs(yt-ye))}
     if(P.sl!=null){const ys=Y(P.sl);ctx.fillStyle='rgba(255,61,129,.08)';ctx.fillRect(0,Math.min(ye,ys),pw,Math.abs(ys-ye))}
     ctx.lineWidth=1.5;for(const[v,c,t]of[[P.entry,C.cross,'Entry '],[P.sl,C.dn,'Shield '],[P.tp,C.up,'Target '],[P.liq,'#ff1f5a','LIQUIDATION ']]){if(v==null)continue;const yy=Math.round(Y(v))+.5;ctx.strokeStyle=c;ctx.setLineDash(t==='Entry '?[]:[6,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(pw,yy);ctx.stroke();ctx.setLineDash([]);tag(yy,(st.on.lbl?t:'')+fmt(v),c,pw)}
@@ -1575,18 +1588,19 @@ cv.addEventListener('pointerdown',e=>{if(!XF||!bars.length||e.button>0)return;co
   if(DR.tool){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}snap();const pt={t:x2t(p.x),p:XF.PY(p.y)};
     DR.list.push({type:DR.tool,a:pt,b:{...pt},c:DCOL[DR.col]});DR.sel=DR.list.length-1;
     if(DR.tool==='hline'){DR.tool='';dsync();dsave()}else DR.act={mode:'new',pid:e.pointerId,x:p.x,y:p.y};req();return}
+  const ph=GAME.posHit&&GAME.posHit(p.y);if(ph&&!REP.pick){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}DR.act={mode:'posl',pid:e.pointerId,h:{...ph,o:ph.P[ph.k]}};return}
   const ai=ahit(p);if(ai>=0){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}AL.sel=ai;DR.sel=-1;DR.act={mode:'alert',pid:e.pointerId,i:ai};req();return}
   const h=hit(p);if(h)AL.sel=-1;
   if(h){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}snap();DR.sel=h.i;DR.act={mode:h.part,pid:e.pointerId,t:x2t(p.x),p:XF.PY(p.y),o:JSON.parse(JSON.stringify(DR.list[h.i]))};req()}
   else if(DR.sel>=0||AL.sel>=0){DR.sel=-1;AL.sel=-1;req()}
 },{capture:true});
 cv.addEventListener('pointermove',e=>{const p=pos(e);
-  if(!DR.act||e.pointerId!==DR.act.pid){if(!DR.tool&&XF&&e.pointerType==='mouse'&&!e.buttons)cv.style.cursor=hit(p)?'move':'crosshair';return}
-  e.stopImmediatePropagation();mouse=p;if(DR.act.mode==='alert'){const a=AL.list[DR.act.i];if(a)a.p=XF.PY(p.y);req();return}const A=DR.act,d=DR.list[DR.sel];if(!d)return;const pt={t:x2t(p.x),p:XF.PY(p.y)};
+  if(!DR.act||e.pointerId!==DR.act.pid){if(!DR.tool&&XF&&e.pointerType==='mouse'&&!e.buttons)cv.style.cursor=GAME.posHit&&GAME.posHit(p.y)&&p.x<XF.pw?'ns-resize':hit(p)?'move':'crosshair';return}
+  e.stopImmediatePropagation();mouse=p;if(DR.act.mode==='alert'){const a=AL.list[DR.act.i];if(a)a.p=XF.PY(p.y);req();return}if(DR.act.mode==='posl'){GAME.posSet(DR.act.h,XF.PY(p.y),false);return}const A=DR.act,d=DR.list[DR.sel];if(!d)return;const pt={t:x2t(p.x),p:XF.PY(p.y)};
   if(A.mode==='new'||A.mode==='b')d.b=pt;else if(A.mode==='a')d.a=pt;
   else{const dt=pt.t-A.t,dp=pt.p-A.p;d.a={t:A.o.a.t+dt,p:A.o.a.p+dp};d.b={t:A.o.b.t+dt,p:A.o.b.p+dp}}
   req()},{capture:true});
-const dend=e=>{if(!DR.act||e.pointerId!==DR.act.pid)return;e.stopImmediatePropagation();const A=DR.act;DR.act=null;if(A.mode==='alert'){const a=AL.list[A.i];if(a){afix(a);asave()}req();return}
+const dend=e=>{if(!DR.act||e.pointerId!==DR.act.pid)return;e.stopImmediatePropagation();const A=DR.act;DR.act=null;if(A.mode==='alert'){const a=AL.list[A.i];if(a){afix(a);asave()}req();return}if(A.mode==='posl'){GAME.posSet(A.h,A.h.P[A.h.k],true);return}
   if(A.mode==='new'){const p=pos(e);if(Math.hypot(p.x-A.x,p.y-A.y)<4){DR.list.pop();DR.undo.pop();DR.sel=-1}DR.tool='';dsync()}
   dsave();req()};
 cv.addEventListener('pointerup',dend,{capture:true});cv.addEventListener('pointercancel',dend,{capture:true});
