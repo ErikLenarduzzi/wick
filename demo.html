@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Trader Arena</title>
 <meta name="claude:search" content="A gamified trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, draw trend lines, boxes and Fibonacci levels, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices are simulated and tick live. Every paper trade is a pixel-art battle against a monster picked by the coin, with a daily boss and weapons picked by leverage. Price alerts ring when a level is reached, and a replay mode plays past candles back for practice. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a stock or crypto charting terminal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -737,6 +739,7 @@ function parseCSV(txt,name){
   return{bars:out,tf:med,m:{s:name.replace(/\.[^.]+$/,'').slice(0,24).toUpperCase(),n:'Imported file',k:'CSV',d,csv:true}};
 }
 $('#file').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
+  if(fl.size>20e6){$('#legend').innerHTML='<div class="row dnc"><b>That file is too big.</b>&nbsp;Pick a CSV under 20 MB.</div>';return}
   try{const r=parseCSV(await fl.text(),fl.name);bars=r.bars;load(r.m,r.tf)}
   catch(err){$('#legend').innerHTML=`<div class="row dnc"><b>Couldn't read that file.</b>&nbsp;${esc(err.message)}</div>`}});
 
@@ -1050,7 +1053,9 @@ const URI={};
 function px(name,over){const key=name+JSON.stringify(over||{});if(URI[key])return URI[key];const c=document.createElement('canvas');c.width=16;c.height=16;const g=c.getContext('2d');SPR[name].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.'||ch===' ')return;g.fillStyle=(over&&over[ch])||PAL[ch]||'#f0f';g.fillRect(x,y,1,1)}));return URI[key]=c.toDataURL()}
 
 let S0=null;try{S0=JSON.parse(localStorage.getItem('wick:game'))}catch(e){}
-const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal:10000,start:10000,xp:0,pos:null,hist:[],badges:{},streak:0,best:0,day:'',dayN:0,tpRow:0,stops:0,shields:0},S0||{});
+const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal:10000,start:10000,xp:0,pos:null,hist:[],badges:{},streak:0,best:0,day:'',dayN:0,tpRow:0,stops:0,shields:0},S0&&typeof S0==='object'&&!Array.isArray(S0)?S0:{});
+// Security: a damaged or edited save must not break the game or inject anything
+{const D={tokens:3,rank:0,planClosed:0,liqs:0,bal:10000,start:10000,xp:0,streak:0,best:0,dayN:0,tpRow:0,stops:0,shields:0};for(const k in D)if(typeof S[k]!=='number'||!Number.isFinite(S[k]))S[k]=D[k];S.rank=Math.max(0,Math.min(4,Math.floor(S.rank)));if(!Array.isArray(S.hist))S.hist=[];S.hist=S.hist.filter(x=>x&&typeof x==='object'&&typeof x.s==='string').map(x=>Object.assign(x,{lev:Number(x.lev)||1,side:x.side>0?1:-1,total:Number(x.total)||0,t:Number(x.t)||0}));if(!S.badges||typeof S.badges!=='object')S.badges={};if(S.pos&&(typeof S.pos!=='object'||typeof S.pos.s!=='string'))S.pos=null;if(S.ps!==undefined&&!Array.isArray(S.ps))delete S.ps;if(S.ps)S.ps=S.ps.filter(x=>x&&typeof x==='object'&&typeof x.s==='string');if(typeof S.day!=='string')S.day=''}
 if(!Array.isArray(S.ps))S.ps=S.pos?[S.pos]:[];delete S.pos;if(S.ps.length&&!S.ps.some(x=>x.t===S.focus))S.focus=S.ps[S.ps.length-1].t;
 S.ps.forEach(x=>delete x._drag);
 const focusP=()=>S.ps.find(x=>x.t===S.focus)||S.ps[S.ps.length-1]||null;

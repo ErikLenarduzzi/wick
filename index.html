@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://data-api.binance.vision wss://data-stream.binance.vision; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Trader Arena · live crypto charts</title>
 <meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, draw trend lines, boxes and Fibonacci levels, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Every paper trade is a pixel-art battle against a monster picked by the coin, with a daily boss and weapons picked by leverage. Price alerts ring when a level is reached, and a replay mode plays past candles back for practice. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -444,7 +446,8 @@ const save=()=>{try{localStorage.setItem('wick-live:v1',JSON.stringify({v2:1,sym
 
 const live={};
 const REP={on:false,pick:false,all:null,i:0,play:0,spd:1,tm:0,snap:null};
-const fetchK=async(sym,tf,end)=>{const r=await fetch(`${API}/klines?symbol=${encodeURIComponent(sym)}&interval=${IV[tf]}&limit=1000${end?'&endTime='+end:''}`);if(!r.ok)throw new Error(r.status===400?'That pair does not exist on Binance.':'Binance answered HTTP '+r.status);return(await r.json()).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}))};
+const okBar=b=>[b.t,b.o,b.h,b.l,b.c].every(x=>Number.isFinite(x)&&x>0)&&Number.isFinite(b.v)&&b.v>=0&&b.h>=b.l; // Security: ignore malformed feed data
+const fetchK=async(sym,tf,end)=>{const r=await fetch(`${API}/klines?symbol=${encodeURIComponent(sym)}&interval=${IV[tf]}&limit=1000${end?'&endTime='+end:''}`);if(!r.ok)throw new Error(r.status===400?'That pair does not exist on Binance.':'Binance answered HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw new Error('Binance sent data the app could not read.');return j.filter(Array.isArray).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]})).filter(okBar)};
 const sma=(a,p)=>{const o=Array(a.length).fill(NaN);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=p)s-=a[i-p];if(i>=p-1)o[i]=s/p}return o};
 const ema=(a,p)=>{const o=Array(a.length).fill(NaN),k=2/(p+1);let e=0;for(let i=0;i<a.length;i++){if(i<p-1)continue;if(i===p-1){let s=0;for(let j=0;j<p;j++)s+=a[j];e=s/p}else e=a[i]*k+e*(1-k);o[i]=e}return o};
 const boll=(a,p,m)=>{const mid=sma(a,p),up=Array(a.length).fill(NaN),lo=up.slice();for(let i=p-1;i<a.length;i++){let s=0;for(let j=i-p+1;j<=i;j++)s+=(a[j]-mid[i])**2;const sd=Math.sqrt(s/p);up[i]=mid[i]+m*sd;lo[i]=mid[i]-m*sd}return{mid,up,lo}};
@@ -639,7 +642,7 @@ async function load(m,tf){
 function stream(my){
   const ws=new WebSocket(`${WSB}/ws/${st.sym.s.toLowerCase()}@kline_${IV[st.tf]}`);kws=ws;
   ws.onopen=()=>{const was=retry>0;retry=0;note('Live · Binance',true);if(was)fetchK(st.sym.s,st.tf).then(b=>{if(my!==tok||!b.length||REP.on)return;const t0=b[0].t,keep=bars.filter(x=>x.t<t0),n0=bars.length;bars=keep.concat(b);view.end+=bars.length-n0;calc();req()}).catch(()=>{})};
-  ws.onmessage=e=>{if(my!==tok||REP.on)return;const k=JSON.parse(e.data).k;if(!k)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},n=bars.length,last=bars[n-1];
+  ws.onmessage=e=>{if(my!==tok||REP.on)return;let k;try{k=JSON.parse(e.data).k}catch(_){return}if(!k||typeof k!=='object')return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},n=bars.length,last=bars[n-1];if(!okBar(b))return;
     if(last&&last.t===b.t)bars[n-1]=b;else if(!last||b.t>last.t){const follow=view.end>=n-1;bars.push(b);if(follow)view.end+=1}
     calc();req()};
   ws.onclose=()=>{if(my!==tok)return;note('Reconnecting…',false);setTimeout(()=>{if(my===tok)stream(my)},Math.min(15000,1000*2**retry++))};
@@ -729,6 +732,7 @@ function parseCSV(txt,name){
   return{bars:out,tf:med,m:{s:name.replace(/\.[^.]+$/,'').slice(0,24).toUpperCase(),n:'Imported file',k:'CSV',d,csv:true}};
 }
 $('#file').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
+  if(fl.size>20e6){$('#legend').innerHTML='<div class="row dnc"><b>That file is too big.</b>&nbsp;Pick a CSV under 20 MB.</div>';return}
   try{const r=parseCSV(await fl.text(),fl.name);bars=r.bars;load(r.m,r.tf)}
   catch(err){$('#legend').innerHTML=`<div class="row dnc"><b>Couldn't read that file.</b>&nbsp;${esc(err.message)}</div>`}});
 
@@ -737,7 +741,7 @@ let tws=null;
 function tickers(){
   if(tws){tws.onclose=null;try{tws.close()}catch(e){}}
   const ws=tws=new WebSocket(`${WSB}/stream?streams=`+WLIST.map(m=>m.s.toLowerCase()+'@miniTicker').join('/'));
-  ws.onmessage=e=>{const d=JSON.parse(e.data).data;if(d&&d.s){live[d.s]={p:+d.c,ref:+d.o};wlDirty=true}};
+  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data).data}catch(_){return}if(d&&typeof d.s==='string'&&+d.c>0&&+d.o>0&&Number.isFinite(+d.c)&&Number.isFinite(+d.o)){live[d.s]={p:+d.c,ref:+d.o};wlDirty=true}};
   ws.onclose=()=>setTimeout(tickers,3000);
 }
 let wlDirty=false;setInterval(()=>{if(wlDirty){wlDirty=false;wl()}},500);
@@ -1041,7 +1045,9 @@ const URI={};
 function px(name,over){const key=name+JSON.stringify(over||{});if(URI[key])return URI[key];const c=document.createElement('canvas');c.width=16;c.height=16;const g=c.getContext('2d');SPR[name].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.'||ch===' ')return;g.fillStyle=(over&&over[ch])||PAL[ch]||'#f0f';g.fillRect(x,y,1,1)}));return URI[key]=c.toDataURL()}
 
 let S0=null;try{S0=JSON.parse(localStorage.getItem('wick:game'))}catch(e){}
-const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal:10000,start:10000,xp:0,pos:null,hist:[],badges:{},streak:0,best:0,day:'',dayN:0,tpRow:0,stops:0,shields:0},S0||{});
+const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal:10000,start:10000,xp:0,pos:null,hist:[],badges:{},streak:0,best:0,day:'',dayN:0,tpRow:0,stops:0,shields:0},S0&&typeof S0==='object'&&!Array.isArray(S0)?S0:{});
+// Security: a damaged or edited save must not break the game or inject anything
+{const D={tokens:3,rank:0,planClosed:0,liqs:0,bal:10000,start:10000,xp:0,streak:0,best:0,dayN:0,tpRow:0,stops:0,shields:0};for(const k in D)if(typeof S[k]!=='number'||!Number.isFinite(S[k]))S[k]=D[k];S.rank=Math.max(0,Math.min(4,Math.floor(S.rank)));if(!Array.isArray(S.hist))S.hist=[];S.hist=S.hist.filter(x=>x&&typeof x==='object'&&typeof x.s==='string').map(x=>Object.assign(x,{lev:Number(x.lev)||1,side:x.side>0?1:-1,total:Number(x.total)||0,t:Number(x.t)||0}));if(!S.badges||typeof S.badges!=='object')S.badges={};if(S.pos&&(typeof S.pos!=='object'||typeof S.pos.s!=='string'))S.pos=null;if(S.ps!==undefined&&!Array.isArray(S.ps))delete S.ps;if(S.ps)S.ps=S.ps.filter(x=>x&&typeof x==='object'&&typeof x.s==='string');if(typeof S.day!=='string')S.day=''}
 if(!Array.isArray(S.ps))S.ps=S.pos?[S.pos]:[];delete S.pos;if(S.ps.length&&!S.ps.some(x=>x.t===S.focus))S.focus=S.ps[S.ps.length-1].t;
 S.ps.forEach(x=>delete x._drag);
 const focusP=()=>S.ps.find(x=>x.t===S.focus)||S.ps[S.ps.length-1]||null;
