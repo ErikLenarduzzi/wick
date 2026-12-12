@@ -262,7 +262,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <button id="lblBtn" aria-pressed="false" title="Show or hide words on the chart and market alert popups">Labels off</button>
     <button id="resetBtn" title="Reset zoom (double-click chart)">Reset</button>
   </div>
-  <div class="note" id="note"><span class="dot"></span><span id="noteTx">Connecting…</span></div>
+  <div class="note" id="note" role="button" tabindex="0" title="Tap to refresh the live connection" style="cursor:pointer"><span class="dot"></span><span id="noteTx">Connecting…</span></div>
 </header>
 <div id="hud">
   <div><img id="hudHero" alt=""><span id="lv">LV 1</span><div class="xp"><i id="xpf"></i></div><span id="xpt"></span></div>
@@ -612,13 +612,16 @@ $('#file').addEventListener('change',async e=>{const fl=e.target.files[0];e.targ
   catch(err){$('#legend').innerHTML=`<div class="row dnc"><b>Couldn't read that file.</b>&nbsp;${esc(err.message)}</div>`}});
 
 // watchlist live 24h tickers
+let tws=null;
 function tickers(){
-  const ws=new WebSocket(`${WSB}/stream?streams=`+WLIST.map(m=>m.s.toLowerCase()+'@miniTicker').join('/'));
+  if(tws){tws.onclose=null;try{tws.close()}catch(e){}}
+  const ws=tws=new WebSocket(`${WSB}/stream?streams=`+WLIST.map(m=>m.s.toLowerCase()+'@miniTicker').join('/'));
   ws.onmessage=e=>{const d=JSON.parse(e.data).data;if(d&&d.s){live[d.s]={p:+d.c,ref:+d.o};wlDirty=true}};
   ws.onclose=()=>setTimeout(tickers,3000);
 }
 let wlDirty=false;setInterval(()=>{if(wlDirty){wlDirty=false;wl()}},500);
 tickers();
+{const re=()=>{if(st.sym.csv)return;note('Refreshing…',false);tickers();load(st.sym,st.tf)};$('#note').addEventListener('click',re);$('#note').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();re()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&kws&&kws.readyState>1)re()})}
 
 const GAME={};
 {
