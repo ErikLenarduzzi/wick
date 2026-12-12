@@ -309,7 +309,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <section id="trade">
     <h2>Paper trade <span id="bal"></span></h2>
     <div class="in">
-      <div class="seg" id="sizeSeg"><span class="lbl">Size</span><button data-v=".1">10%</button><button data-v=".25" aria-pressed="true">25%</button><button data-v=".5">50%</button></div>
+      <div class="seg" id="sizeSeg"><span class="lbl">Size</span><button data-v=".1">10%</button><button data-v=".25" aria-pressed="true">25%</button><button data-v=".5">50%</button><button data-v="1">100%</button></div>
       <div class="levrow"><span class="lbl">Leverage</span><input type="range" id="levIn" min="0" max="300" value="0" aria-label="Leverage"><b id="levTx">1x</b></div>
       <div class="wepline"><img id="levWep" alt="" title="Your leverage picks your weapon"><span id="wepNm">Dagger</span></div>
       <div class="two"><label>Shield (stop) %<input id="slIn" type="number" min="0" step="0.1" value="2" inputmode="decimal"></label><label>Target %<input id="tpIn" type="number" min="0" step="0.1" value="4" inputmode="decimal"></label></div>
@@ -890,10 +890,10 @@ $('#slIn').addEventListener('input',riskTx);$('#tpIn').addEventListener('input',
 function open(side){
   if(S.pos){toast('One trade at a time','dn','Close your open trade first');return}
   if(st.sym.csv){toast('Live symbols only','dn','Paper trades need a live price');return}
-  const p=priceOf(st.sym.s);if(!isFinite(p)||S.bal<=0)return;
+  const p=priceOf(st.sym.s);if(!isFinite(p))return;if(S.bal<1){toast('Out of funds','dn','Open Profile and press Start over to reset your $10,000');return}
   const sl=Math.max(0,+$('#slIn').value||0),tp=Math.max(0,+$('#tpIn').value||0),L=lvl(S.xp);
   const d=today();if(S.day!==d){S.day=d;S.dayN=0}S.dayN++;
-  const margin=S.bal*size,notional=margin*lev,qty=notional/p,risk=size*lev*sl,fee=notional*FEE,past=lev>1&&sl>=90/lev;
+  const margin=S.bal*size/(1+FEE*lev),notional=margin*lev,qty=notional/p,risk=size*lev*sl,fee=notional*FEE,past=lev>1&&sl>=90/lev;
   S.pos={s:st.sym.s,side,entry:p,qty,q0:qty,lev,margin,liq:lev>1?p*(1-side*.9/lev):null,sl:sl?p*(1-side*sl/100):null,tp:tp?p*(1+side*tp/100):null,slPct:sl,trail:$('#trailIn').checked&&L>=2,be:$('#beIn').checked&&L>=3,half:$('#halfIn').checked&&L>=5,beDone:false,halfDone:false,realized:0,fee,t:Date.now(),plan:false};
   S.bal-=fee;if(sl){S.shields++;if(S.shields>=10)badge('shield10')}
   if(S.dayN>MAXDAY){S.streak=0;toast('Overheating','dn',`Trade ${S.dayN} today. No XP after ${MAXDAY} a day, take a break`)}
