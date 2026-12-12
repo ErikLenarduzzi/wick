@@ -261,6 +261,8 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 .fx.boom{border-radius:50%;background:radial-gradient(#fff 0 20%,#ffc93c 30%,#ff8a3d 55%,transparent 70%)}
 @keyframes fx{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.25);opacity:0}}
 @media(prefers-reduced-motion:reduce){.lunge-r,.lunge-l,.swing,.proj,.fx{animation:none!important}.proj,.fx{display:none}}
+#arena{pointer-events:auto!important;cursor:grab;touch-action:none;user-select:none}#arena.drag{cursor:grabbing;opacity:.9}
+#arena::after{content:'drag me';position:absolute;right:6px;bottom:2px;font-size:11px;color:var(--mute);opacity:0;transition:opacity .2s}#arena:hover::after{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast,#boost.on,.fu,.fd{animation:none}}
 :root[data-skin=dark]{--bg:#050506;--panel:#0f0f12;--ink:#ececf0;--mute:#8b8b96;--line:#26262d;--grid:#141418;--pink:#121215;--cross:#8b8b96}
 :root[data-skin=dark] body::after{background:none}
@@ -1181,6 +1183,16 @@ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.active
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();dundo()}
   else if(e.key==='Escape'&&(DR.tool||DR.sel>=0)){DR.tool='';DR.sel=-1;dsync();req()}});
 dsync();
+
+// ===== movable battle box =====
+{const ar=$('#arena'),wr=$('#wrap');let dg=null;
+const place=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('wick:arenaPos'))}catch(e){}if(!v)return;const W=wr.clientWidth-ar.offsetWidth,H=wr.clientHeight-ar.offsetHeight;ar.style.left=Math.max(0,Math.min(W,v.x*wr.clientWidth))+'px';ar.style.top=Math.max(0,Math.min(H,v.y*wr.clientHeight))+'px'};
+ar.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();try{ar.setPointerCapture(e.pointerId)}catch(_){}dg={id:e.pointerId,x:e.clientX-ar.offsetLeft,y:e.clientY-ar.offsetTop};ar.classList.add('drag')});
+ar.addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;const W=wr.clientWidth-ar.offsetWidth,H=wr.clientHeight-ar.offsetHeight;ar.style.left=Math.max(0,Math.min(W,e.clientX-dg.x))+'px';ar.style.top=Math.max(0,Math.min(H,e.clientY-dg.y))+'px'});
+const up=e=>{if(!dg)return;dg=null;ar.classList.remove('drag');try{localStorage.setItem('wick:arenaPos',JSON.stringify({x:ar.offsetLeft/wr.clientWidth,y:ar.offsetTop/wr.clientHeight}))}catch(_){}};
+ar.addEventListener('pointerup',up);ar.addEventListener('pointercancel',up);
+ar.addEventListener('dblclick',()=>{try{localStorage.removeItem('wick:arenaPos')}catch(_){}ar.style.left='';ar.style.top=''});
+place();new ResizeObserver(place).observe(wr);new MutationObserver(()=>{if(!ar.hidden)place()}).observe(ar,{attributes:true,attributeFilter:['hidden']});}
 readColors();
 new MutationObserver(()=>{readColors();req()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','data-skin']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();req()});
