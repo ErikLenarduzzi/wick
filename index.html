@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wick live crypto charts</title>
-<meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Every paper trade is a pixel-art battle against a bear or bull monster, with weapons picked by leverage. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
+<meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, draw trend lines, boxes and Fibonacci levels, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Every paper trade is a pixel-art battle against a bear or bull monster, with weapons picked by leverage. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -235,6 +235,12 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #allBtn{margin:8px 14px 0;font-family:var(--px);font-size:13px;min-height:34px}
 #wlr{font-size:13px}
 @media(prefers-reduced-motion:reduce){.dpop,.fighter.low .hpb{animation:none}}
+
+#dbar{position:absolute;left:8px;bottom:34px;z-index:4;display:flex;flex-wrap:wrap;gap:3px;background:rgb(0 0 0/.6);padding:4px;border:2px solid var(--line)}
+#dbar button{min-height:36px;width:38px;padding:0;justify-content:center;border-width:1px;clip-path:none}
+#dbar button[aria-pressed=true]{background:var(--cyan);color:#120a22;border-color:var(--cyan)}
+#dbar button.armed{background:var(--dn);color:#120a22;border-color:var(--dn)}
+#dSw{width:16px;height:16px;display:block;border:2px solid var(--ink)}
 @media(prefers-reduced-motion:reduce){.toast,#boost.on,.fu,.fd{animation:none}}
 :root[data-skin=dark]{--bg:#050506;--panel:#0f0f12;--ink:#ececf0;--mute:#8b8b96;--line:#26262d;--grid:#141418;--pink:#121215;--cross:#8b8b96}
 :root[data-skin=dark] body::after{background:none}
@@ -272,6 +278,8 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <canvas id="cv" tabindex="0" aria-label="Price chart"></canvas>
     <div id="legend"></div>
     <div id="indPop" class="panel" hidden></div>
+    <div id="dbar" role="toolbar" aria-label="Drawing tools"><button data-t="" aria-pressed="true" title="Cursor: pan the chart, click a drawing to select it"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3l10 7-5 1-2 5z"/></svg></button><button data-t="trend" aria-pressed="false" title="Trend line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 16L17 4"/><rect x="2" y="15" width="2" height="2"/><rect x="16" y="3" width="2" height="2"/></svg></button><button data-t="hline" aria-pressed="false" title="Horizontal line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M2 10h16"/></svg></button><button data-t="box" aria-pressed="false" title="Box (zone)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="5" width="14" height="10"/></svg></button><button data-t="fib" aria-pressed="false" title="Fibonacci retracement"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 4h14M3 8h14M3 12h14M3 16h14" stroke-width="1.6"/></svg></button><button id="dCol" title="Colour for new and selected drawings"><span id="dSw"></span></button><button id="dUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button><button id="dDel" title="Delete selected drawing, or tap twice to clear all"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 6h12M8 6V3h4v3M6 6l1 11h6l1-11"/></svg></button></div>
+    
     <div id="arena" hidden><div id="arenaMsg"></div><div class="fighter" id="fHero"><div class="hpb"><i id="hpHero"></i><b id="shMark" hidden></b></div><em class="hpn" id="hpHeroN">HP 100</em><div class="spr"><img id="imgHero" alt=""><img id="imgWep" class="wep" alt=""></div><small id="nmHero">You</small></div><div class="vs">VS</div><div class="fighter" id="fFoe"><div class="hpb foe"><i id="hpFoe"></i></div><em class="hpn" id="hpFoeN">HP 100</em><div class="spr"><img id="imgFoe" alt=""></div><small id="nmFoe">Bear</small></div></div>
     
   </div>
@@ -304,7 +312,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <div id="wl"></div>
   </aside>
 </main>
-<footer><span>Live market data from the Binance public feed (USDT pairs). For charting only, not financial advice.</span><span class="hint">Drag to pan · scroll or pinch to zoom · type any letter to search · double-click to reset</span></footer>
+<footer><span>Live market data from the Binance public feed (USDT pairs). For charting only, not financial advice.</span><span class="hint">Draw with the tools at the bottom left · Drag to pan · scroll or pinch to zoom · type any letter to search · double-click to reset</span></footer>
 <div id="search" hidden><div class="panel" role="dialog" aria-label="Symbol search"><input id="q" placeholder="Search symbol or name" autocomplete="off" spellcheck="false"><div id="res"></div></div></div>
 <div id="toastsHolder"></div>
 <div id="stats" hidden><div class="panel" role="dialog" aria-label="Player stats"><h3>Player stats <button id="statsX">Close</button></h3><div id="statsBody"></div><button id="resetAcct">Start over with $10,000</button></div></div>
@@ -322,8 +330,9 @@ const API='https://data-api.binance.vision/api/v3',WSB='wss://data-stream.binanc
 const INDS=[{id:'sma20',l:'MA 20',col:'#3b82f6'},{id:'sma50',l:'MA 50',col:'#c026d3'},{id:'ema21',l:'EMA 21',col:'#f59e0b'},{id:'bb',l:'Bollinger 20, 2',col:'#8b8fd8'},{id:'vol',l:'Volume',col:'#00a86b'},{id:'rsi',l:'RSI 14',col:'#8b5cf6'},{id:'smc',l:'Structure (BOS / CHoCH)',col:'#3de2ff'},{id:'fvg',l:'Fair value gaps',col:'#ffc93c'}];
 
 let saved={};try{saved=JSON.parse(localStorage.getItem('wick-live:v1'))||{}}catch(e){}
-const st={sym:SYMS.find(m=>m.s===saved.sym)||(saved.sym&&/^[A-Z0-9]{2,20}$/.test(saved.sym)?{s:saved.sym,n:'Custom pair',k:'Crypto'}:SYMS[0]),tf:TFS.find(t=>t[0]===saved.tf)?.[1]||3600,on:Object.assign({sma20:1,sma50:1,ema21:0,bb:0,vol:1,rsi:1,smc:1,fvg:1,lbl:0},saved.on||{})};
-const save=()=>{try{localStorage.setItem('wick-live:v1',JSON.stringify({sym:st.sym.csv?SYMS[0].s:st.sym.s,tf:TFS.find(t=>t[1]===st.tf)?.[0],on:st.on}))}catch(e){}};
+const st={sym:SYMS.find(m=>m.s===saved.sym)||(saved.sym&&/^[A-Z0-9]{2,20}$/.test(saved.sym)?{s:saved.sym,n:'Custom pair',k:'Crypto'}:SYMS[0]),tf:TFS.find(t=>t[0]===saved.tf)?.[1]||3600,on:Object.assign({sma20:1,sma50:1,ema21:0,bb:0,vol:1,rsi:1,smc:0,fvg:0,lbl:0},saved.on||{})};
+if(!saved.v2){st.on.smc=0;st.on.fvg=0}
+const save=()=>{try{localStorage.setItem('wick-live:v1',JSON.stringify({v2:1,sym:st.sym.csv?SYMS[0].s:st.sym.s,tf:TFS.find(t=>t[1]===st.tf)?.[0],on:st.on}))}catch(e){}};
 
 const live={};
 const fetchK=async(sym,tf,end)=>{const r=await fetch(`${API}/klines?symbol=${encodeURIComponent(sym)}&interval=${IV[tf]}&limit=1000${end?'&endTime='+end:''}`);if(!r.ok)throw new Error(r.status===400?'That pair does not exist on Binance.':'Binance answered HTTP '+r.status);return(await r.json()).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}))};
@@ -356,7 +365,7 @@ const NOT={key:''};
 function drawSMC(X,Y,i0,i1,pw){
   const S=IND.smc;if(!S)return;const n=bars.length;
   ctx.font='600 11px "Chakra Petch",system-ui,sans-serif';
-  if(st.on.fvg)for(const g of S.gaps){const e=g.end<0?i1+1:g.end;if(e<i0||g.i>i1)continue;
+  if(st.on.fvg)for(const g of S.gaps){if(g.end>=0)continue;const e=i1+1;if(e<i0||g.i>i1)continue;
     const x0=X(g.i)-view.bw/2,x1=g.end<0?pw:X(e),y0=Y(g.top),y1=Y(g.bot);
     ctx.globalAlpha=g.end<0?1:.4;ctx.fillStyle=g.d>0?'rgba(140,255,63,.11)':'rgba(255,61,129,.11)';ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.globalAlpha=1;
     if(g.end<0){ctx.strokeStyle=g.d>0?'rgba(140,255,63,.5)':'rgba(255,61,129,.5)';ctx.strokeRect(Math.round(x0)+.5,Math.round(y0)+.5,Math.round(x1-x0),Math.round(y1-y0));ctx.fillStyle=g.d>0?C.up:C.dn;ctx.textAlign='left';ctx.textBaseline='top';if(st.on.lbl)ctx.fillText('FVG',x0+3,Math.min(y0,y1)+2)}}
@@ -400,7 +409,7 @@ function full(i){const d=new Date(bars[i].t*1000);return DAY[d.getDay()]+' '+MON
 function nice(x){const p=10**Math.floor(Math.log10(x)),f=x/p;return(f<1.5?1:f<3?2:f<7?5:10)*p}
 
 function clamp(){const n=bars.length,vis=plotW()/view.bw;view.end=Math.min(Math.max(view.end,Math.min(10,n-1)),n-1+vis*.7)}
-function reset(){view.bw=Math.max(4,Math.min(12,plotW()/120));view.end=bars.length-1+4;req()}
+function reset(){view.bw=Math.max(6,Math.min(16,plotW()/80));view.end=bars.length-1+4;req()}
 function zoomAt(mx,bw){const pw=plotW(),idx=view.end-(pw-mx)/view.bw;view.bw=Math.min(60,Math.max(1.5,bw));view.end=idx+(pw-mx)/view.bw;clamp();req()}
 function req(){if(!dirty){dirty=true;requestAnimationFrame(draw)}}
 
@@ -424,7 +433,7 @@ function draw(){
   const pd=(hi-lo)*.06||hi*.005;lo-=pd;hi+=pd;
   const top=34,bot=mainH-(on.vol?mainH*.14:8);
   const Y=p=>top+(hi-p)/(hi-lo)*(bot-top),PY=y=>hi-(y-top)/(bot-top)*(hi-lo);
-  ctx.font='12px "Chakra Petch",system-ui,sans-serif';
+  ctx.font='13px "Chakra Petch",system-ui,sans-serif';
   // grid + price axis
   const step=nice((hi-lo)/Math.max(2,(bot-top)/56));
   ctx.fillStyle=C.panel;ctx.fillRect(pw,0,AX,H);
@@ -437,7 +446,7 @@ function draw(){
   ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(pw+.5,0);ctx.lineTo(pw+.5,H);ctx.moveTo(0,H-TH+.5);ctx.lineTo(W,H-TH+.5);ctx.stroke();
   ctx.save();ctx.beginPath();ctx.rect(0,0,pw,mainH);ctx.clip();
   // volume
-  if(on.vol){let vm=0;for(let i=i0;i<=i1;i++)vm=Math.max(vm,bars[i].v);const vh=mainH*.18;ctx.globalAlpha=.32;
+  if(on.vol){let vm=0;for(let i=i0;i<=i1;i++)vm=Math.max(vm,bars[i].v);const vh=mainH*.13;ctx.globalAlpha=.2;
     for(let i=i0;i<=i1;i++){const b=bars[i],h=b.v/vm*vh;ctx.fillStyle=b.c>=b.o?C.up:C.dn;ctx.fillRect(Math.round(X(i)-bw*.36),mainH-h,Math.max(1,Math.round(bw*.72)),h)}ctx.globalAlpha=1}
   // bollinger
   if(on.bb){const B=IND.bb;ctx.beginPath();let st0=-1;for(let i=i0;i<=i1;i++){if(!isFinite(B.up[i]))continue;if(st0<0){st0=i;ctx.moveTo(X(i),Y(B.up[i]))}else ctx.lineTo(X(i),Y(B.up[i]))}
@@ -450,6 +459,7 @@ function draw(){
     if(bw>=3){const yo=Y(b.o),yc=Y(b.c);ctx.fillRect(x-Math.floor(bodyW/2),Math.min(yo,yc),bodyW,Math.max(1,Math.abs(yc-yo)))}}
   for(const d of INDS)if(['sma20','sma50','ema21'].includes(d.id)&&on[d.id])path(IND[d.id],d.col,1.6,i0,i1,X,Y);
   drawSMC(X,Y,i0,i1,pw);
+  XF={X,Y,PY,pw,mainH};drawTools();
   // last price line
   const last=bars[n-1],lc=last.c>=last.o?C.up:C.dn,ly=Math.round(Y(last.c))+.5;
   ctx.setLineDash([2,3]);ctx.strokeStyle=lc;ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(pw,ly);ctx.stroke();ctx.setLineDash([]);
@@ -1066,6 +1076,71 @@ GAME.more2=recent;hud();riskTx();posBox();boostLive();recent();
 }
 {const b=$('#skinBtn'),set=k=>{document.documentElement.dataset.skin=k;b.textContent=k==='dark'?'Dark':'Arcade';try{localStorage.setItem('wick:skin',k)}catch(e){}};set(document.documentElement.dataset.skin||'dark');b.addEventListener('click',()=>set(document.documentElement.dataset.skin==='dark'?'arcade':'dark'))}
 {const b=$('#lblBtn'),sync=()=>{b.textContent=st.on.lbl?'Labels on':'Labels off';b.setAttribute('aria-pressed',!!st.on.lbl)};sync();b.addEventListener('click',()=>{st.on.lbl=st.on.lbl?0:1;sync();save();req()})}
+
+// ===== drawing tools =====
+const DR={tool:'',list:[],sel:-1,act:null,undo:[],col:0,key:null,arm:0};
+const DCOL=['#3de2ff','#ffc93c','#ff3d81','#8cff3f','#ffffff'],FIB=[0,.236,.382,.5,.618,.786,1];
+let XF=null;
+function dload(){DR.key=st.sym.s;let all={};try{all=JSON.parse(localStorage.getItem('wick:draw'))||{}}catch(e){}DR.list=Array.isArray(all[DR.key])?all[DR.key]:[];DR.sel=-1;DR.undo=[]}
+function dsave(){let all={};try{all=JSON.parse(localStorage.getItem('wick:draw'))||{}}catch(e){}all[DR.key]=DR.list;try{localStorage.setItem('wick:draw',JSON.stringify(all))}catch(e){}}
+const snap=()=>{DR.undo.push(JSON.stringify(DR.list));if(DR.undo.length>40)DR.undo.shift()};
+const t2x=t=>XF.X((t-bars[0].t)/st.tf),x2t=x=>bars[0].t+(view.end-(XF.pw-x)/view.bw)*st.tf;
+const segd=(p,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy||1;let t=((p.x-x1)*dx+(p.y-y1)*dy)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-x1-t*dx,p.y-y1-t*dy)};
+const fibP=(d,l)=>d.b.p-(d.b.p-d.a.p)*l;
+function drawTools(){
+  if(DR.key!==st.sym.s)dload();if(!bars.length)return;const{Y,pw}=XF;
+  ctx.font='600 11px "Chakra Petch",system-ui,sans-serif';ctx.textBaseline='bottom';ctx.textAlign='left';
+  DR.list.forEach((d,i)=>{const xa=t2x(d.a.t),xb=t2x(d.b.t),ya=Y(d.a.p),yb=Y(d.b.p),on=i===DR.sel;
+    ctx.strokeStyle=d.c;ctx.fillStyle=d.c;ctx.lineWidth=on?2.6:1.6;ctx.beginPath();
+    if(d.type==='trend'){ctx.moveTo(xa,ya);ctx.lineTo(xb,yb);ctx.stroke()}
+    else if(d.type==='hline'){ctx.moveTo(0,ya);ctx.lineTo(pw,ya);ctx.stroke();ctx.fillText(fp(d.a.p),pw-ctx.measureText(fp(d.a.p)).width-6,ya-2)}
+    else if(d.type==='box'){ctx.globalAlpha=.12;ctx.fillRect(Math.min(xa,xb),Math.min(ya,yb),Math.abs(xb-xa),Math.abs(yb-ya));ctx.globalAlpha=1;ctx.strokeRect(Math.min(xa,xb),Math.min(ya,yb),Math.abs(xb-xa),Math.abs(yb-ya))}
+    else if(d.type==='fib'){const x0=Math.min(xa,xb);ctx.globalAlpha=.1;const g1=Y(fibP(d,.382)),g2=Y(fibP(d,.618));ctx.fillRect(x0,Math.min(g1,g2),pw-x0,Math.abs(g2-g1));ctx.globalAlpha=1;
+      for(const l of FIB){const p=fibP(d,l),y=Math.round(Y(p))+.5;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(pw,y);ctx.lineWidth=l===0||l===1?(on?2.6:1.6):1;ctx.stroke();ctx.fillText((l*100).toFixed(1)+'%  '+fp(p),x0+4,y-2)}
+      ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xa,ya);ctx.lineTo(xb,yb);ctx.stroke();ctx.setLineDash([])}
+    if(on){ctx.fillStyle='#fff';for(const[x,y]of d.type==='hline'?[]:[[xa,ya],[xb,yb]])ctx.fillRect(x-4,y-4,8,8)}
+  });ctx.lineWidth=1;
+}
+function hit(p){if(!XF||!bars.length)return null;
+  for(let i=DR.list.length-1;i>=0;i--){const d=DR.list[i],xa=t2x(d.a.t),xb=t2x(d.b.t),ya=XF.Y(d.a.p),yb=XF.Y(d.b.p),near=(x,y)=>Math.hypot(p.x-x,p.y-y)<10;
+    if(d.type!=='hline'){if(near(xa,ya))return{i,part:'a'};if(near(xb,yb))return{i,part:'b'}}
+    if(d.type==='trend'&&segd(p,xa,ya,xb,yb)<6)return{i,part:'body'};
+    if(d.type==='hline'&&Math.abs(p.y-ya)<6)return{i,part:'body'};
+    if(d.type==='box'){const x0=Math.min(xa,xb),x1=Math.max(xa,xb),y0=Math.min(ya,yb),y1=Math.max(ya,yb);const inO=p.x>x0-5&&p.x<x1+5&&p.y>y0-5&&p.y<y1+5,inI=p.x>x0+5&&p.x<x1-5&&p.y>y0+5&&p.y<y1-5;if(inO&&!inI)return{i,part:'body'}}
+    if(d.type==='fib'&&p.x>=Math.min(xa,xb)-4)for(const l of FIB)if(Math.abs(p.y-XF.Y(fibP(d,l)))<5)return{i,part:'body'};
+  }return null}
+function dsync(){for(const b of $('#dbar').querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===DR.tool);$('#dSw').style.background=DCOL[DR.col];cv.style.cursor=DR.tool?'copy':'crosshair'}
+$('#dbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t!==undefined){DR.tool=b.dataset.t;DR.sel=-1;dsync();req();return}
+  if(b.id==='dCol'){DR.col=(DR.col+1)%DCOL.length;if(DR.sel>=0){snap();DR.list[DR.sel].c=DCOL[DR.col];dsave()}dsync();req()}
+  if(b.id==='dUndo')dundo();
+  if(b.id==='dDel'){if(DR.sel>=0){ddel();return}if(!DR.list.length)return;if(!DR.arm){DR.arm=1;b.classList.add('armed');b.title='Tap again to clear all drawings on this coin';setTimeout(()=>{DR.arm=0;b.classList.remove('armed');b.title='Delete selected drawing, or tap twice to clear all'},2500);return}
+    snap();DR.list=[];DR.arm=0;b.classList.remove('armed');dsave();req()}});
+function dundo(){if(!DR.undo.length)return;DR.list=JSON.parse(DR.undo.pop());DR.sel=-1;dsave();req()}
+function ddel(){if(DR.sel<0)return;snap();DR.list.splice(DR.sel,1);DR.sel=-1;dsave();req()}
+cv.addEventListener('pointerdown',e=>{if(!XF||!bars.length||e.button>0)return;const p=pos(e);if(p.x>XF.pw||p.y>XF.mainH)return;
+  if(DR.tool){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}snap();const pt={t:x2t(p.x),p:XF.PY(p.y)};
+    DR.list.push({type:DR.tool,a:pt,b:{...pt},c:DCOL[DR.col]});DR.sel=DR.list.length-1;
+    if(DR.tool==='hline'){DR.tool='';dsync();dsave()}else DR.act={mode:'new',pid:e.pointerId,x:p.x,y:p.y};req();return}
+  const h=hit(p);
+  if(h){e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}snap();DR.sel=h.i;DR.act={mode:h.part,pid:e.pointerId,t:x2t(p.x),p:XF.PY(p.y),o:JSON.parse(JSON.stringify(DR.list[h.i]))};req()}
+  else if(DR.sel>=0){DR.sel=-1;req()}
+},{capture:true});
+cv.addEventListener('pointermove',e=>{const p=pos(e);
+  if(!DR.act||e.pointerId!==DR.act.pid){if(!DR.tool&&XF&&e.pointerType==='mouse'&&!e.buttons)cv.style.cursor=hit(p)?'move':'crosshair';return}
+  e.stopImmediatePropagation();mouse=p;const A=DR.act,d=DR.list[DR.sel];if(!d)return;const pt={t:x2t(p.x),p:XF.PY(p.y)};
+  if(A.mode==='new'||A.mode==='b')d.b=pt;else if(A.mode==='a')d.a=pt;
+  else{const dt=pt.t-A.t,dp=pt.p-A.p;d.a={t:A.o.a.t+dt,p:A.o.a.p+dp};d.b={t:A.o.b.t+dt,p:A.o.b.p+dp}}
+  req()},{capture:true});
+const dend=e=>{if(!DR.act||e.pointerId!==DR.act.pid)return;e.stopImmediatePropagation();const A=DR.act;DR.act=null;
+  if(A.mode==='new'){const p=pos(e);if(Math.hypot(p.x-A.x,p.y-A.y)<4){DR.list.pop();DR.undo.pop();DR.sel=-1}DR.tool='';dsync()}
+  dsave();req()};
+cv.addEventListener('pointerup',dend,{capture:true});cv.addEventListener('pointercancel',dend,{capture:true});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;
+  if((e.key==='Delete'||e.key==='Backspace')&&DR.sel>=0){e.preventDefault();ddel()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();dundo()}
+  else if(e.key==='Escape'&&(DR.tool||DR.sel>=0)){DR.tool='';DR.sel=-1;dsync();req()}});
+dsync();
 readColors();
 new MutationObserver(()=>{readColors();req()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','data-skin']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();req()});

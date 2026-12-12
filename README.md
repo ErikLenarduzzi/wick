@@ -2,6 +2,7 @@
 
 A free, gamified live crypto charting app that runs entirely in your browser.
 
+- Drawing tools: trend lines, horizontal lines, boxes and Fibonacci retracements, saved per coin
 - Live candlesticks for Binance USDT pairs (1m to 1W), watchlist with 24h change, symbol search
 - MA 20, MA 50, EMA 21, Bollinger bands, volume, RSI
 - Automatic break of structure, change of character and fair value gap detection, with alerts
