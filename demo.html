@@ -298,6 +298,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #addRow{display:flex;align-items:center;gap:6px;margin:0 0 8px}#addRow span{font-size:13px;color:var(--mute);margin-right:auto}#addRow button{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--cyan);color:var(--cyan)}
 #ordPxRow{display:grid;gap:4px;font-size:13px;color:var(--mute)}#ordPxRow small{font-size:12px}
 #ordList{display:grid;gap:4px}#ordList .od{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:8px;align-items:center;font-size:13px;padding:4px 8px;border:1px dashed var(--gold)}#ordList .od small{display:block;color:var(--mute);font-size:12px}#ordList button{min-height:30px;width:34px;padding:0;justify-content:center}
+#alAdd{display:flex;gap:6px;padding:0 14px 6px}#alAdd select{flex:1;min-width:0;min-height:34px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:13px;padding:0 6px}#alAdd button{min-height:34px;padding:0 12px;font-size:13px}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('wick:skin')||'dark'}catch(e){document.documentElement.dataset.skin='dark'}</script>
 </head>
@@ -364,7 +365,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
       <div id="boostLive" hidden></div>
     </div>
   </section>
-  <section id="alertsSec"><h2>Price alerts <span id="alN"></span></h2><div id="alL"></div></section>
+  <section id="alertsSec"><h2>Alerts <span id="alN"></span></h2><div id="alAdd"><select id="alCond" aria-label="Alert condition"><option value="rsiLo">RSI drops below 30</option><option value="rsiHi">RSI rises above 70</option><option value="maUp">Price crosses above MA 50</option><option value="maDn">Price crosses below MA 50</option><option value="gold">MA 20 crosses above MA 50</option><option value="death">MA 20 crosses below MA 50</option><option value="macdUp">MACD crosses above signal</option><option value="macdDn">MACD crosses below signal</option></select><button id="alAddBtn">Add</button></div><div id="alL"></div></section>
   <section id="recent"><h2>Recent trades <span id="wlr"></span></h2><div id="rec"></div><button id="allBtn">All stats</button></section>
   <h2>Watchlist</h2>
     <div id="wl"></div>
@@ -1389,14 +1390,26 @@ function aadd(price){const a={s:st.sym.s,p:price,id:Date.now()+''+Math.random().
   GAME.toast('Alert set','',`${a.s} ${a.dir>0?'rises to':'falls to'} ${fp(price)}`);
   try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
 function adel(i){if(i==null)i=AL.sel;if(i<0||i>=AL.list.length)return;AL.list.splice(i,1);AL.sel=-1;asave();req()}
-function ahit(p){if(!XF||!bars.length)return -1;for(let i=AL.list.length-1;i>=0;i--){const a=AL.list[i];if(a.s===st.sym.s&&Math.abs(p.y-XF.Y(a.p))<6)return i}return -1}
+function ahit(p){if(!XF||!bars.length)return -1;for(let i=AL.list.length-1;i>=0;i--){const a=AL.list[i];if(a.cond)continue;if(a.s===st.sym.s&&Math.abs(p.y-XF.Y(a.p))<6)return i}return -1}
 function drawAlerts(){const{Y,pw}=XF;ctx.font='600 11px "Chakra Petch",system-ui,sans-serif';ctx.textBaseline='bottom';ctx.textAlign='left';
-  AL.list.forEach((a,i)=>{if(a.s!==st.sym.s)return;const y=Math.round(Y(a.p))+.5,on=i===AL.sel;ctx.strokeStyle='#ff9f1c';ctx.fillStyle='#ff9f1c';ctx.lineWidth=on?2.4:1.4;ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.setLineDash([]);
+  AL.list.forEach((a,i)=>{if(a.s!==st.sym.s||a.cond)return;const y=Math.round(Y(a.p))+.5,on=i===AL.sel;ctx.strokeStyle='#ff9f1c';ctx.fillStyle='#ff9f1c';ctx.lineWidth=on?2.4:1.4;ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke();ctx.setLineDash([]);
     const t=(a.dir>0?'▲ ':'▼ ')+'Alert '+fp(a.p);ctx.fillText(t,8,y-3);if(on){ctx.fillStyle='#fff';ctx.fillRect(pw/2-4,y-4,8,8)}});ctx.lineWidth=1}
+const COND={rsiLo:'RSI below 30',rsiHi:'RSI above 70',maUp:'Price crosses above MA 50',maDn:'Price crosses below MA 50',gold:'MA 20 crosses above MA 50',death:'MA 20 crosses below MA 50',macdUp:'MACD crosses above signal',macdDn:'MACD crosses below signal'};
+const tfName=t=>(TFS.find(x=>x[1]===t)||[''])[0];
+function condHit(c){const n=bars.length;if(n<3)return false;const a=n-2,b=n-1,x=(p,q)=>isFinite(p[a])&&isFinite(q[a])&&isFinite(p[b])&&isFinite(q[b]),cl=bars.map?null:null;
+  const C0=[bars[a].c],C1=[bars[b].c],up=(p,q,i)=>p[i],m50=IND.sma50,m20=IND.sma20,M=IND.macd;
+  switch(c){case'rsiLo':return IND.rsi[b]<30;case'rsiHi':return IND.rsi[b]>70;
+    case'maUp':return isFinite(m50[a])&&bars[a].c<=m50[a]&&bars[b].c>m50[b];case'maDn':return isFinite(m50[a])&&bars[a].c>=m50[a]&&bars[b].c<m50[b];
+    case'gold':return x(m20,m50)&&m20[a]<=m50[a]&&m20[b]>m50[b];case'death':return x(m20,m50)&&m20[a]>=m50[a]&&m20[b]<m50[b];
+    case'macdUp':return x(M.m,M.s)&&M.m[a]<=M.s[a]&&M.m[b]>M.s[b];case'macdDn':return x(M.m,M.s)&&M.m[a]>=M.s[a]&&M.m[b]<M.s[b]}return false}
+$('#alAddBtn').addEventListener('click',()=>{if(st.sym.csv){GAME.toast('Live symbols only','dn');return}const c=$('#alCond').value;if(AL.list.some(a=>a.cond===c&&a.s===st.sym.s&&a.tf===st.tf)){GAME.toast('Already set','dn');return}
+  AL.list.push({s:st.sym.s,tf:st.tf,cond:c,id:Date.now()+''});asave();GAME.toast('Alert set','',st.sym.s+' '+tfName(st.tf)+': '+COND[c]);try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}});
 function alist(){const L=AL.list;$('#alN').textContent=L.length?L.length:'';
-  $('#alL').innerHTML=L.length?L.map((a,i)=>`<div class="al"><div><b>${esc(a.s)}</b><small>${a.dir>0?'Rises to':'Falls to'} ${fp(a.p)}</small></div><span class="k">${(()=>{const p=a.s===st.sym.s&&!REP.on?curP():GAME.priceOf(a.s);return isFinite(p)?((a.p/p-1)*100).toFixed(2)+'%':''})()}</span><button data-i="${i}" title="Delete alert" aria-label="Delete alert">✕</button></div>`).join(''):'<p>No alerts. Tap the bell at the bottom left of the chart, then tap a price.</p>'}
+  $('#alL').innerHTML=L.length?L.map((a,i)=>a.cond?`<div class="al"><div><b>${esc(a.s)} ${tfName(a.tf)}</b><small>${COND[a.cond]||''}</small></div><span class="k">${a.s===st.sym.s&&a.tf===st.tf?'watching':'open chart'}</span><button data-i="${i}" title="Delete alert" aria-label="Delete alert">✕</button></div>`:`<div class="al"><div><b>${esc(a.s)}</b><small>${a.dir>0?'Rises to':'Falls to'} ${fp(a.p)}</small></div><span class="k">${(()=>{const p=a.s===st.sym.s&&!REP.on?curP():GAME.priceOf(a.s);return isFinite(p)?((a.p/p-1)*100).toFixed(2)+'%':''})()}</span><button data-i="${i}" title="Delete alert" aria-label="Delete alert">✕</button></div>`).join(''):'<p>Price alerts: tap the bell at the bottom left of the chart, then tap a price. Signal alerts: pick one above and press Add. Signal alerts watch the coin and timeframe you are on</p>'}
 $('#alL').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)adel(+b.dataset.i)});
-function acheck(){let hit=false;for(let i=AL.list.length-1;i>=0;i--){const a=AL.list[i];if(REP.on&&a.s===st.sym.s)continue;const p=a.s===st.sym.s?curP():GAME.priceOf(a.s);if(!isFinite(p))continue;
+function acheck(){let hit=false;for(let i=AL.list.length-1;i>=0;i--){const a=AL.list[i];if(REP.on&&a.s===st.sym.s)continue;
+  if(a.cond){if(a.s!==st.sym.s||a.tf!==st.tf||REP.on||!bars.length)continue;const lt=bars[bars.length-1].t;if(a.armT==null){a.armT=lt;a.was=condHit(a.cond);continue}const now=condHit(a.cond);const fire=now&&!a.was;a.was=now;if(!fire)continue;AL.list.splice(i,1);hit=true;const msg=a.s+' '+tfName(a.tf)+': '+COND[a.cond];GAME.toast('Signal alert!','lv',msg);GAME.alarm();try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Wick signal alert',{body:msg})}catch(e){}continue}
+  const p=a.s===st.sym.s?curP():GAME.priceOf(a.s);if(!isFinite(p))continue;
   if(a.dir>0?p>=a.p:p<=a.p){AL.list.splice(i,1);hit=true;const msg=`${a.s} ${a.dir>0?'rose to':'fell to'} ${fp(a.p)}`;GAME.toast('Price alert!','lv',msg);GAME.alarm();
     try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Wick price alert',{body:msg})}catch(e){}}}
   if(hit){AL.sel=-1;asave();req()}}
