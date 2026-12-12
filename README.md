@@ -1,9 +1,9 @@
-# Trader Arena
+# Traders Arena
 
 A free, gamified live crypto charting app that runs entirely in your browser.
 
 - Drawing tools: trend lines, horizontal lines, boxes and Fibonacci retracements, saved per coin
-- Live candlesticks for Binance USDT pairs (1m to 1W), watchlist with 24h change, symbol search
+- Live candlesticks for Binance USDT pairs (1m to 1W), watchlist with 24h change, symbol search. If Binance is blocked where you are, it switches to Coinbase on its own
 - MA 20, MA 50, EMA 21, Bollinger bands, volume, RSI
 - Automatic break of structure, change of character and fair value gap detection, with alerts
 - Paper trading with a $10,000 balance, leverage up to 1000x and a liquidation line
@@ -16,6 +16,7 @@ Everything is paper money. Nothing here places real orders or gives financial ad
 ## Files
 
 - `index.html`: the app with live prices from the Binance public market data feed
+- Progress is saved in your browser. Use Profile, then Move your progress, to copy a save code or download a save file and load it on another device
 - `demo.html`: the same app on simulated prices, for offline use
 
 ## Run it

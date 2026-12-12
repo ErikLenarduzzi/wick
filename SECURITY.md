@@ -1,6 +1,6 @@
 # Security
 
-Trader Arena is a static page with no server, no accounts and no real money. It only reads public market data from Binance and keeps your progress in your own browser's local storage.
+Traders Arena is a static page with no server, no accounts and no real money. It only reads public market data from Binance (or Coinbase as a backup) and keeps your progress in your own browser's local storage.
 
 ## What protects it
 

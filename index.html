@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://data-api.binance.vision wss://data-stream.binance.vision; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://data-api.binance.vision wss://data-stream.binance.vision https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Trader Arena · live crypto charts</title>
+<title>Traders Arena · live crypto charts</title>
 <meta name="claude:search" content="A gamified live crypto trading chart app with candlestick charts, a symbol search, timeframes from one minute to one week, and indicators such as moving averages, Bollinger bands, volume and RSI. People pan and zoom the chart, draw trend lines, boxes and Fibonacci levels, hover for prices, switch symbols from a watchlist, or import their own OHLC data from a CSV file. Prices stream live from a public crypto exchange feed. Every paper trade is a pixel-art battle against a monster picked by the coin, with a daily boss and weapons picked by leverage. Price alerts ring when a level is reached, and a replay mode plays past candles back for practice. Paper trading earns XP, levels, streak boosts, power-ups and badges for disciplined trades with stops, in a dark or arcade look with pixel type. The chart marks breaks of structure, changes of character and fair value gaps. It resembles a crypto charting terminal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -152,6 +152,7 @@ aside h2{font-family:var(--px);font-weight:400;display:flex;justify-content:spac
 #hist{font-size:14px;width:100%;border-collapse:collapse}
 #hist td{padding:5px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 #resetAcct{font-family:var(--px);font-size:13px;margin-top:16px}
+#backup{margin-top:18px;border-top:1px dashed var(--line,#444);padding-top:12px}#backup p{margin:4px 0 10px;color:var(--mute);font-size:13px}#backup .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#backup button{font-family:var(--px);font-size:13px}#backup textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:var(--bg);color:inherit;border:1px solid var(--mute);padding:6px;box-sizing:border-box;word-break:break-all}
 @media(max-width:820px){main{flex-direction:column}#wrap{min-height:55vh}aside{display:flex;width:100%;border-left:0;border-top:2px solid var(--line);max-height:none}#wl{display:none}aside>h2:last-of-type{display:none}body{overflow:auto;height:auto}html{height:auto}.xp{width:90px}#hud .end{margin-left:0}}
 
 aside{overflow-y:auto}#wl{overflow:visible;flex:none}
@@ -351,7 +352,7 @@ footer{font-size:11px}
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 18 22" aria-hidden="true"><rect x="2" y="6" width="5" height="10" fill="#fff"/><rect x="4" y="2" width="1" height="18" fill="#fff"/><rect x="11" y="3" width="5" height="8" fill="#ffd6e0"/><rect x="13" y="0" width="1" height="15" fill="#ffd6e0"/></svg>Trader Arena</div>
+  <div class="brand"><svg viewBox="0 0 18 22" aria-hidden="true"><rect x="2" y="6" width="5" height="10" fill="#fff"/><rect x="4" y="2" width="1" height="18" fill="#fff"/><rect x="11" y="3" width="5" height="8" fill="#ffd6e0"/><rect x="13" y="0" width="1" height="15" fill="#ffd6e0"/></svg>Traders Arena</div>
   <div class="tools">
     <button id="symBtn" title="Search symbols (or just start typing)"><span id="symName">BTCUSDT</span> <small id="symDesc"></small></button>
     <div class="sep"></div>
@@ -421,11 +422,11 @@ footer{font-size:11px}
     <div id="wl"></div>
   </aside>
 </main>
-<footer><span>Live market data from the Binance public feed (USDT pairs). For charting only, not financial advice.</span><span class="hint">Draw with the tools at the bottom left · Drag to pan · scroll or pinch to zoom · type any letter to search · double-click to reset</span></footer>
+<footer><span>Live market data from the Binance public feed (USDT pairs), with Coinbase as a backup. For charting only, not financial advice.</span><span class="hint">Draw with the tools at the bottom left · Drag to pan · scroll or pinch to zoom · type any letter to search · double-click to reset</span></footer>
 <nav id="mnav" aria-label="Sections"><button data-go="top">Chart</button><button data-go="#trade">Trade</button><button data-go="#bookSec">Book</button><button data-go="#alertsSec">Alerts</button><button data-go="stats">Profile</button></nav>
 <div id="search" hidden><div class="panel" role="dialog" aria-label="Symbol search"><input id="q" placeholder="Search symbol or name" autocomplete="off" spellcheck="false"><div id="res"></div></div></div>
 <div id="toastsHolder"></div>
-<div id="stats" hidden><div class="panel" role="dialog" aria-label="Player stats"><h3>Player stats <button id="statsX">Close</button></h3><div id="statsBody"></div><button id="resetAcct">Start over with $10,000</button></div></div>
+<div id="stats" hidden><div class="panel" role="dialog" aria-label="Player stats"><h3>Player stats <button id="statsX">Close</button></h3><div id="statsBody"></div><button id="resetAcct">Start over with $10,000</button><div id="backup"><h4>Move your progress</h4><p>Your progress lives in this browser. To play on another phone or computer, copy your save code (or download the save file) here, then load it there.</p><div class="row"><button id="bkCopy">Copy save code</button><button id="bkDl">Download save file</button><button id="bkFile">Load save file</button><input id="bkIn" type="file" accept=".json,.txt,application/json,text/plain" hidden></div><textarea id="bkCode" placeholder="Paste a save code here" spellcheck="false" aria-label="Save code"></textarea><div class="row"><button id="bkLoad">Load pasted code</button></div></div></div></div>
 <div id="pal"><i style="color:var(--bg)"></i><i style="color:var(--panel)"></i><i style="color:var(--ink)"></i><i style="color:var(--mute)"></i><i style="color:var(--line)"></i><i style="color:var(--grid)"></i><i style="color:var(--up)"></i><i style="color:var(--dn)"></i><i style="color:var(--cross)"></i></div>
 <script>
 {
@@ -447,7 +448,29 @@ const save=()=>{try{localStorage.setItem('wick-live:v1',JSON.stringify({v2:1,sym
 const live={};
 const REP={on:false,pick:false,all:null,i:0,play:0,spd:1,tm:0,snap:null};
 const okBar=b=>[b.t,b.o,b.h,b.l,b.c].every(x=>Number.isFinite(x)&&x>0)&&Number.isFinite(b.v)&&b.v>=0&&b.h>=b.l; // Security: ignore malformed feed data
-const fetchK=async(sym,tf,end)=>{const r=await fetch(`${API}/klines?symbol=${encodeURIComponent(sym)}&interval=${IV[tf]}&limit=1000${end?'&endTime='+end:''}`);if(!r.ok)throw new Error(r.status===400?'That pair does not exist on Binance.':'Binance answered HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw new Error('Binance sent data the app could not read.');return j.filter(Array.isArray).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]})).filter(okBar)};
+const bnK=async(sym,tf,end)=>{const r=await fetch(`${API}/klines?symbol=${encodeURIComponent(sym)}&interval=${IV[tf]}&limit=1000${end?'&endTime='+end:''}`);if(!r.ok)throw new Error(r.status===400?'That pair does not exist on Binance.':'Binance answered HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw new Error('Binance sent data the app could not read.');return j.filter(Array.isArray).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]})).filter(okBar)};
+// ===== backup feed: Coinbase, used when Binance can't be reached =====
+let FEED='binance';const FEEDN=()=>FEED==='binance'?'Binance':'Coinbase';
+const CBH='https://api.exchange.coinbase.com',CBW='wss://ws-feed.exchange.coinbase.com';
+let CBP=null;const cbProducts=async()=>{if(CBP)return CBP;try{const r=await fetch(CBH+'/products');const j=await r.json();CBP=new Set((Array.isArray(j)?j:[]).filter(p=>p&&p.quote_currency==='USD'&&p.status==='online'&&typeof p.id==='string').map(p=>p.id))}catch(e){CBP=new Set()}return CBP};
+const cbId=sym=>{const m=/^([A-Z0-9]+?)(USDT|USDC|FDUSD|BUSD|USD)$/.exec(sym);if(!m)return null;const id=m[1]+'-USD';return !CBP||!CBP.size||CBP.has(id)?id:null};
+const cbBucket=(t,tf)=>{if(tf===604800){const d=Math.floor(t/86400);return(d-((d+3)%7))*86400}return Math.floor(t/tf)*tf};
+const CBG={60:[60,1],300:[300,1],900:[900,1],3600:[3600,1],14400:[3600,4],86400:[86400,1],604800:[86400,7]};
+const cbK=async(sym,tf,end)=>{await cbProducts();const id=cbId(sym);if(!id)throw new Error('That pair is not on the backup feed (Coinbase).');const g=CBG[tf][0],grp=CBG[tf][1];
+  let e=end?Math.floor(end/1000):Math.floor(Date.now()/1000),raw=[];const pages=tf===604800?4:tf===14400?3:2;
+  for(let i=0;i<pages;i++){const st0=e-299*g;const r=await fetch(`${CBH}/products/${encodeURIComponent(id)}/candles?granularity=${g}&start=${new Date(st0*1000).toISOString()}&end=${new Date(e*1000).toISOString()}`);
+    if(!r.ok){if(i)break;throw new Error(r.status===404?'That pair is not on Coinbase.':'Coinbase answered HTTP '+r.status)}const j=await r.json();if(!Array.isArray(j)||!j.length)break;raw=raw.concat(j.filter(Array.isArray));e=st0-1}
+  const seen=new Set();let b=raw.map(k=>({t:+k[0],o:+k[3],h:+k[2],l:+k[1],c:+k[4],v:+k[5]||0})).filter(x=>okBar(x)&&!seen.has(x.t)&&seen.add(x.t)).sort((a,c)=>a.t-c.t);
+  if(grp>1){const out=[];for(const x of b){const t=cbBucket(x.t,tf),L=out[out.length-1];if(L&&L.t===t){L.h=Math.max(L.h,x.h);L.l=Math.min(L.l,x.l);L.c=x.c;L.v+=x.v}else out.push({...x,t})}if(out.length>1)out.shift();b=out}
+  return b};
+const fetchK=async(sym,tf,end)=>{if(FEED==='binance'){try{return await bnK(sym,tf,end)}catch(e){if(!(e instanceof TypeError)&&!/HTTP (403|418|451|5\d\d)/.test(e.message))throw e;try{const b=await cbK(sym,tf,end);FEED='coinbase';setTimeout(onFeed,0);return b}catch(e2){throw e}}}return cbK(sym,tf,end)};
+// one live candle stream, from whichever feed is active
+function kSock(sym,tf,getLast,onBar){
+  if(FEED==='binance'){const ws=new WebSocket(`${WSB}/ws/${sym.toLowerCase()}@kline_${IV[tf]}`);ws.onmessage=e=>{let k;try{k=JSON.parse(e.data).k}catch(_){return}if(!k||typeof k!=='object')return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v};if(okBar(b))onBar(b)};return ws}
+  const id=cbId(sym),ws=new WebSocket(CBW);ws.addEventListener('open',()=>{if(id)ws.send(JSON.stringify({type:'subscribe',product_ids:[id],channels:['ticker']}))});
+  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}if(!d||d.type!=='ticker'||d.product_id!==id)return;const p=+d.price,q=+d.last_size||0,t=Date.parse(d.time)/1000;if(!(p>0)||!Number.isFinite(p)||!Number.isFinite(t))return;
+    const L=getLast(),bt=cbBucket(t,tf);let b;if(L&&L.t===bt)b={t:bt,o:L.o,h:Math.max(L.h,p),l:Math.min(L.l,p),c:p,v:L.v+q};else if(!L||bt>L.t)b={t:bt,o:L?L.c:p,h:Math.max(p,L?L.c:p),l:Math.min(p,L?L.c:p),c:p,v:q};else return;if(okBar(b))onBar(b)};return ws}
+function onFeed(){try{tickers()}catch(e){}try{if(typeof bookStart==='function'&&BK.ws)bookStart()}catch(e){}try{if(C2.on)c2load()}catch(e){}}
 const sma=(a,p)=>{const o=Array(a.length).fill(NaN);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=p)s-=a[i-p];if(i>=p-1)o[i]=s/p}return o};
 const ema=(a,p)=>{const o=Array(a.length).fill(NaN),k=2/(p+1);let e=0;for(let i=0;i<a.length;i++){if(i<p-1)continue;if(i===p-1){let s=0;for(let j=0;j<p;j++)s+=a[j];e=s/p}else e=a[i]*k+e*(1-k);o[i]=e}return o};
 const boll=(a,p,m)=>{const mid=sma(a,p),up=Array(a.length).fill(NaN),lo=up.slice();for(let i=p-1;i<a.length;i++){let s=0;for(let j=i-p+1;j<=i;j++)s+=(a[j]-mid[i])**2;const sd=Math.sqrt(s/p);up[i]=mid[i]+m*sd;lo[i]=mid[i]-m*sd}return{mid,up,lo}};
@@ -640,11 +663,10 @@ async function load(m,tf){
   catch(e){if(my!==tok)return;note('Could not load',false);$('#legend').innerHTML=`<div class="row dnc"><b>${esc(m.s)}:</b>&nbsp;${esc(e.message==='Failed to fetch'?'Can\'t reach the live price feed. If you opened this inside Claude, download the file and open it in your browser instead. Otherwise check your internet and tap the status in the top-right to retry.':e.message)}</div>`}
 }
 function stream(my){
-  const ws=new WebSocket(`${WSB}/ws/${st.sym.s.toLowerCase()}@kline_${IV[st.tf]}`);kws=ws;
-  ws.onopen=()=>{const was=retry>0;retry=0;note('Live · Binance',true);if(was)fetchK(st.sym.s,st.tf).then(b=>{if(my!==tok||!b.length||REP.on)return;const t0=b[0].t,keep=bars.filter(x=>x.t<t0),n0=bars.length;bars=keep.concat(b);view.end+=bars.length-n0;calc();req()}).catch(()=>{})};
-  ws.onmessage=e=>{if(my!==tok||REP.on)return;let k;try{k=JSON.parse(e.data).k}catch(_){return}if(!k||typeof k!=='object')return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},n=bars.length,last=bars[n-1];if(!okBar(b))return;
+  const ws=kSock(st.sym.s,st.tf,()=>bars[bars.length-1],b=>{if(my!==tok||REP.on)return;const n=bars.length,last=bars[n-1];
     if(last&&last.t===b.t)bars[n-1]=b;else if(!last||b.t>last.t){const follow=view.end>=n-1;bars.push(b);if(follow)view.end+=1}
-    calc();req()};
+    calc();req()});kws=ws;
+  ws.onopen=()=>{const was=retry>0;retry=0;note('Live · '+FEEDN(),true);if(was)fetchK(st.sym.s,st.tf).then(b=>{if(my!==tok||!b.length||REP.on)return;const t0=b[0].t,keep=bars.filter(x=>x.t<t0),n0=bars.length;bars=keep.concat(b);view.end+=bars.length-n0;calc();req()}).catch(()=>{})};
   ws.onclose=()=>{if(my!==tok)return;note('Reconnecting…',false);setTimeout(()=>{if(my===tok)stream(my)},Math.min(15000,1000*2**retry++))};
 }
 async function older(){
@@ -740,6 +762,8 @@ $('#file').addEventListener('change',async e=>{const fl=e.target.files[0];e.targ
 let tws=null;
 function tickers(){
   if(tws){tws.onclose=null;try{tws.close()}catch(e){}}
+  if(FEED==='coinbase'){const ids={};for(const m of WLIST){const id=cbId(m.s);if(id)ids[id]=m.s}const ws=tws=new WebSocket(CBW);ws.onopen=()=>ws.send(JSON.stringify({type:'subscribe',product_ids:Object.keys(ids),channels:['ticker']}));
+    ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}if(!d||d.type!=='ticker'||!ids[d.product_id])return;const p=+d.price,o=+d.open_24h;if(p>0&&o>0&&Number.isFinite(p)&&Number.isFinite(o)){live[ids[d.product_id]]={p,ref:o};wlDirty=true}};ws.onclose=()=>setTimeout(tickers,3000);return}
   const ws=tws=new WebSocket(`${WSB}/stream?streams=`+WLIST.map(m=>m.s.toLowerCase()+'@miniTicker').join('/'));
   ws.onmessage=e=>{let d;try{d=JSON.parse(e.data).data}catch(_){return}if(d&&typeof d.s==='string'&&+d.c>0&&+d.o>0&&Number.isFinite(+d.c)&&Number.isFinite(+d.o)){live[d.s]={p:+d.c,ref:+d.o};wlDirty=true}};
   ws.onclose=()=>setTimeout(tickers,3000);
@@ -1050,6 +1074,22 @@ const S=Object.assign({tokens:3,rank:0,q:null,planClosed:0,boost:null,liqs:0,bal
 {const D={tokens:3,rank:0,planClosed:0,liqs:0,bal:10000,start:10000,xp:0,streak:0,best:0,dayN:0,tpRow:0,stops:0,shields:0};for(const k in D)if(typeof S[k]!=='number'||!Number.isFinite(S[k]))S[k]=D[k];S.rank=Math.max(0,Math.min(4,Math.floor(S.rank)));if(!Array.isArray(S.hist))S.hist=[];S.hist=S.hist.filter(x=>x&&typeof x==='object'&&typeof x.s==='string').map(x=>Object.assign(x,{lev:Number(x.lev)||1,side:x.side>0?1:-1,total:Number(x.total)||0,t:Number(x.t)||0}));if(!S.badges||typeof S.badges!=='object')S.badges={};if(S.pos&&(typeof S.pos!=='object'||typeof S.pos.s!=='string'))S.pos=null;if(S.ps!==undefined&&!Array.isArray(S.ps))delete S.ps;if(S.ps)S.ps=S.ps.filter(x=>x&&typeof x==='object'&&typeof x.s==='string');if(typeof S.day!=='string')S.day=''}
 if(!Array.isArray(S.ps))S.ps=S.pos?[S.pos]:[];delete S.pos;if(S.ps.length&&!S.ps.some(x=>x.t===S.focus))S.focus=S.ps[S.ps.length-1].t;
 S.ps.forEach(x=>delete x._drag);
+// Security: deeper clean of saved or imported progress, so a shared save code can't inject anything
+{const SYM=/^[A-Za-z0-9._\-]{1,24}$/,BOOL=new Set(['trail','be','half','beDone','halfDone','plan','boost']),STR=new Set(['s','reason','type','kind']);
+const clean=o=>{if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.s!=='string'||!SYM.test(o.s))return null;const r={};for(const k in o){if(!/^[A-Za-z0-9_]{1,16}$/.test(k))continue;const v=o[k];
+ if(STR.has(k))r[k]=typeof v==='string'?v.replace(/[^\w .\-]/g,'').slice(0,24):'';else if(BOOL.has(k))r[k]=!!v;else if(v===null)r[k]=null;else{const n=Number(v);r[k]=Number.isFinite(n)?n:null}}
+ r.side=r.side>0?1:-1;return r};
+S.ps=(S.ps||[]).map(clean).filter(Boolean).slice(0,5);S.hist=S.hist.map(clean).filter(Boolean).slice(0,500);S.orders=Array.isArray(S.orders)?S.orders.map(clean).filter(Boolean).slice(0,50):[];
+const num=(k,d)=>{const n=Number(S[k]);S[k]=Number.isFinite(n)&&n>=0?n:d};num('gems',0);if(S.gemsInit!=null)S.gemsInit=1;
+const flat=(k,f)=>{const o=S[k],r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const x in o)if(/^[A-Za-z0-9 _\-]{1,24}$/.test(x))r[x]=f(o[x]);S[k]=r};
+flat('own',v=>!!v);flat('badges',v=>!!v);flat('mastery',v=>Math.max(0,Math.floor(Number(v)||0)));
+if(S.skin!=null&&!/^[a-z]{1,12}$/.test(String(S.skin)))S.skin=null;if(S.ctheme!=null&&!/^[a-z]{1,12}$/.test(String(S.ctheme)))S.ctheme=null;
+if(S.boost){const b=clean(S.boost);S.boost=b&&['entry','lev','margin','qty','liq','end','dur'].every(k=>Number.isFinite(b[k]))?b:null}
+if(S.focus!=null&&!Number.isFinite(Number(S.focus)))S.focus=null;
+if(S.q&&(typeof S.q!=='object'||!Array.isArray(S.q.items)))S.q=null;if(S.q)S.q.items=S.q.items.filter(x=>x&&typeof x==='object'&&/^[a-z0-9_]{1,16}$/i.test(String(x.id))).map(x=>({id:String(x.id),p:Number(x.p)||0,done:!!x.done}));
+if(S.bossD){const b=S.bossD;S.bossD=b&&typeof b==='object'&&typeof b.day==='string'&&typeof b.s==='string'&&/^[A-Za-z0-9]{2,20}$/.test(b.s)?{day:b.day.slice(0,12),s:b.s,hp:Math.max(0,Math.min(3,Math.floor(Number(b.hp)||0))),done:!!b.done}:null}
+if(S.q){S.q.day=String(S.q.day).slice(0,12);if(!S.q.set||typeof S.q.set!=="object"||Array.isArray(S.q.set))S.q.set={}}}
+
 const focusP=()=>S.ps.find(x=>x.t===S.focus)||S.ps[S.ps.length-1]||null;
 const MAXOPEN=5;
 const persist=()=>{if(REP.on)return;try{localStorage.setItem('wick:game',JSON.stringify(S))}catch(e){}};
@@ -1208,6 +1248,19 @@ $('#statsX').addEventListener('click',()=>$('#stats').hidden=true);
 $('#stats').addEventListener('click',e=>{if(e.target.id==='stats')$('#stats').hidden=true});
 $('#resetAcct').addEventListener('click',()=>{if(!armed){armed=true;$('#resetAcct').textContent='Tap again: balance, trades and rank go back to Rookie (keeps XP and badges)';return}
   Object.assign(S,{boost:null,bal:10000,start:10000,ps:[],focus:null,orders:[],hist:[],streak:0,best:0,dayN:0,tpRow:0,stops:0,rank:0,planClosed:0});persist();hud();posBox();stats();armed=false;$('#resetAcct').textContent='Start over with $10,000';toast('Fresh start','lv','$10,000 paper balance · Rank back to Rookie');req()});
+// Backup: move progress between devices, with no server. Imported saves are cleaned by the load-time checks.
+{const bkMake=()=>{const j=JSON.stringify({app:'traders-arena',v:1,at:Date.now(),game:S,skin:document.documentElement.dataset.skin});return 'TA1.'+btoa(unescape(encodeURIComponent(j)))};
+const bkRead=txt=>{txt=String(txt||'').trim();if(txt.length>3e6)throw 0;let j;if(txt.startsWith('TA1.'))j=decodeURIComponent(escape(atob(txt.slice(4).replace(/\s+/g,''))));else j=txt;const o=JSON.parse(j);if(!o||o.app!=='traders-arena'||!o.game||typeof o.game!=='object'||Array.isArray(o.game))throw 0;return o};
+let bkArm=null;
+const bkApply=txt=>{let o;try{o=bkRead(txt)}catch(e){toast('That save code did not work','dn','Copy the whole code, starting with TA1.');return}
+ const key=txt.length+':'+txt.slice(-16);if(bkArm!==key){bkArm=key;toast('Tap load again to confirm','lv','This replaces the progress in this browser');return}bkArm=null;
+ if(REP.on&&GAME.closeRep)GAME.closeRep();try{localStorage.setItem('wick:game',JSON.stringify(o.game));if(o.skin==='dark'||o.skin==='arcade')localStorage.setItem('wick:skin',o.skin)}catch(e){toast('Could not save here','dn','Browser storage is full or blocked');return}
+ toast('Progress loaded','up','Reloading…');setTimeout(()=>location.reload(),700)};
+$('#bkCopy').addEventListener('click',async()=>{const c=bkMake(),ta=$('#bkCode');ta.value=c;try{await navigator.clipboard.writeText(c);toast('Save code copied','up','Paste it into Profile on your other device')}catch(e){ta.focus();ta.select();toast('Code is in the box','lv','Select it and copy it by hand')}});
+$('#bkDl').addEventListener('click',()=>{const b=new Blob([bkMake()],{type:'text/plain'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='traders-arena-save-'+today()+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)});
+$('#bkFile').addEventListener('click',()=>$('#bkIn').click());
+$('#bkIn').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;if(fl.size>3e6){toast('File too big','dn','That is not a save file');return}fl.text().then(t=>{bkArm=t.trim().length+':'+t.trim().slice(-16);bkApply(t.trim())})});
+$('#bkLoad').addEventListener('click',()=>bkApply($('#bkCode').value))}
 GAME.notice=(t,k,sub)=>{if(!st.on.lbl)return;toast(t,k,sub);tune(k==='up'?[660,880]:k==='dn'?[440,330]:[550]);if(GAME.aiLog)GAME.aiLog(t+': '+sub)};
 GAME.state=()=>({pos:S.ps.length?S.ps:null,boost:S.boost,bal:S.bal});
 // chart layer
@@ -1389,7 +1442,7 @@ function shareCard(h){const W=1200,H=630,c=document.createElement('canvas');c.wi
   const draw=(uri,x,y,sz)=>new Promise(r=>{const im=new Image();im.onload=()=>{g.drawImage(im,x,y,sz,sz);r()};im.onerror=r;im.src=uri});
   const T={s:h.s,side:h.side,boss:0};const mo=monOf(T);
   return Promise.all([draw(heroURI(),90,250,240),draw(win?px('coin'):mo.img,870,250,240)]).then(()=>{
-    g.textBaseline='top';g.fillStyle='#ffc93c';g.font='700 34px "Silkscreen","Courier New",monospace';g.fillText('TRADER ARENA · PAPER TRADE',90,60);
+    g.textBaseline='top';g.fillStyle='#ffc93c';g.font='700 34px "Silkscreen","Courier New",monospace';g.fillText('TRADERS ARENA · PAPER TRADE',90,60);
     g.fillStyle='#f1eaff';g.font='600 40px "Chakra Petch",system-ui,sans-serif';g.fillText(`${h.side>0?'Long':'Short'} ${h.s}${h.lev>1?' · '+h.lev+'x':''}`,90,120);
     g.fillStyle=col;g.font='700 96px "Silkscreen","Courier New",monospace';g.textAlign='center';g.fillText((h.pct>=0?'+':'')+h.pct.toFixed(2)+'%',W/2,270);
     g.font='600 40px "Chakra Petch",system-ui,sans-serif';g.fillText(sgn(h.total),W/2,390);
@@ -1401,8 +1454,8 @@ function shareCard(h){const W=1200,H=630,c=document.createElement('canvas');c.wi
 $('#shareBtn').addEventListener('click',async()=>{const h=S.hist[0];if(!h){toast('No trades yet','dn','Close a trade first');return}const c=await shareCard(h);const url=c.toDataURL('image/png');
   const ov=document.createElement('div');ov.id='shareOv';ov.innerHTML=`<div class="panel" role="dialog" aria-label="Share trade"><img alt="Trade card"><div class="row"><button id="shDl">Download picture</button>${navigator.share?'<button id="shGo">Share…</button>':''}<button id="shX">Close</button></div></div>`;
   ov.querySelector('img').src=url;document.body.append(ov);const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.querySelector('#shX').addEventListener('click',close);
-  ov.querySelector('#shDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=url;a.download='trader-arena-trade.png';document.body.append(a);a.click();a.remove()});
-  const sg=ov.querySelector('#shGo');if(sg)sg.addEventListener('click',()=>c.toBlob(async b=>{try{const file=new File([b],'trader-arena-trade.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My Trader Arena trade'});else await navigator.share({title:'My Trader Arena trade',text:`${h.side>0?'Long':'Short'} ${h.s} ${(h.pct>=0?'+':'')+h.pct.toFixed(2)}% on Trader Arena (paper trade)`})}catch(e){}}))});
+  ov.querySelector('#shDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=url;a.download='traders-arena-trade.png';document.body.append(a);a.click();a.remove()});
+  const sg=ov.querySelector('#shGo');if(sg)sg.addEventListener('click',()=>c.toBlob(async b=>{try{const file=new File([b],'traders-arena-trade.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My Traders Arena trade'});else await navigator.share({title:'My Traders Arena trade',text:`${h.side>0?'Long':'Short'} ${h.s} ${(h.pct>=0?'+':'')+h.pct.toFixed(2)}% on Traders Arena (paper trade)`})}catch(e){}}))});
 setInterval(recent,30000);
 function dpop(sel,v,col){if(Math.abs(v)<1)return;const e=document.createElement('span');e.className='dpop';e.style.color=col;e.textContent=(v>0?'+':'')+Math.round(v);$(sel).append(e);setTimeout(()=>e.remove(),950)}
 GAME.more2=recent;hud();riskTx();posBox();boostLive();recent();
@@ -1498,7 +1551,7 @@ $('#c2tf').innerHTML=TFS.filter(t=>t[1]<604800).map(([l,v])=>`<button data-v="${
 async function c2load(){const my=++C2.tok;if(C2.ws){C2.ws.onclose=null;try{C2.ws.close()}catch(e){}C2.ws=null}C2.bars=[];c2draw();
   const m=SYMS.find(x=>x.s===C2.s);if(!m)return;
   if(typeof fetchK==='function'){try{const b=await fetchK(m.s,C2.tf);if(my!==C2.tok)return;C2.bars=b;c2draw();
-      const ws=new WebSocket(`${WSB}/ws/${m.s.toLowerCase()}@kline_${IV[C2.tf]}`);C2.ws=ws;ws.onmessage=e=>{if(my!==C2.tok)return;let k;try{k=JSON.parse(e.data).k}catch(_){return}if(!k)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},L=C2.bars,last=L[L.length-1];if(last&&last.t===b.t)L[L.length-1]=b;else if(!last||b.t>last.t)L.push(b);c2draw()};
+      const ws=kSock(m.s,C2.tf,()=>C2.bars[C2.bars.length-1],b=>{if(my!==C2.tok)return;const L=C2.bars,last=L[L.length-1];if(last&&last.t===b.t)L[L.length-1]=b;else if(!last||b.t>last.t)L.push(b);c2draw()});C2.ws=ws;
       ws.onclose=()=>{if(my===C2.tok)setTimeout(()=>{if(my===C2.tok&&C2.on)c2load()},4000)}}catch(e){}}
   else{C2.bars=gen(m,C2.tf,live[m.s].p);c2draw()}}
 function c2tick(){if(!C2.on||typeof fetchK==='function'||!C2.bars.length)return;const p=live[C2.s]?.p;if(!p)return;const now=Date.now()/1000,L=C2.bars;let last=L[L.length-1];
@@ -1532,6 +1585,14 @@ const fq=q=>q<1?q.toFixed(4):q<1000?q.toFixed(2):fv(q);
 const BK={bids:[],asks:[],tr:[],tab:'book',ws:null,sym:''};
 const LIVEFEED=typeof WSB!=='undefined';
 function bookStart(){if(BK.ws){BK.ws.onclose=null;try{BK.ws.close()}catch(e){}BK.ws=null}BK.bids=[];BK.asks=[];BK.tr=[];BK.sym=st.sym.s;if(!LIVEFEED||st.sym.csv)return;
+  if(FEED==='coinbase'){const id=cbId(st.sym.s);if(!id)return;const ws=new WebSocket(CBW);BK.ws=ws;const bid=new Map(),ask=new Map();let tm=0;
+    const top=()=>{tm=0;BK.bids=[...bid].sort((x,y)=>y[0]-x[0]).slice(0,10);BK.asks=[...ask].sort((x,y)=>x[0]-y[0]).slice(0,10)};
+    ws.onopen=()=>ws.send(JSON.stringify({type:'subscribe',product_ids:[id],channels:['level2_batch','matches']}));
+    ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}if(!d||d.product_id!==id||BK.sym!==st.sym.s)return;
+      if(d.type==='snapshot'&&Array.isArray(d.bids)&&Array.isArray(d.asks)){bid.clear();ask.clear();for(const x of d.bids.slice(0,400))if(+x[0]>0&&+x[1]>0)bid.set(+x[0],+x[1]);for(const x of d.asks.slice(0,400))if(+x[0]>0&&+x[1]>0)ask.set(+x[0],+x[1]);top()}
+      else if(d.type==='l2update'&&Array.isArray(d.changes)){for(const c of d.changes){if(!Array.isArray(c))continue;const M=c[0]==='buy'?bid:c[0]==='sell'?ask:null,p=+c[1],q=+c[2];if(!M||!(p>0))continue;if(q>0)M.set(p,q);else M.delete(p)}if(!tm)tm=setTimeout(top,400)}
+      else if(d.type==='match'||d.type==='last_match'){const p=+d.price,q=+d.size;if(p>0&&q>=0){BK.tr.unshift({p,q,sell:d.side==='buy',t:Date.parse(d.time)||Date.now()});if(BK.tr.length>40)BK.tr.length=40}}};
+    ws.onclose=()=>{if(BK.ws===ws)setTimeout(()=>{if(BK.ws===ws)bookStart()},3000)};return}
   const s=st.sym.s.toLowerCase(),ws=new WebSocket(`${WSB}/stream?streams=${s}@depth10@500ms/${s}@aggTrade`);BK.ws=ws;
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}const d=m&&m.data;if(!d||BK.sym!==st.sym.s)return;
     if(Array.isArray(d.bids)&&Array.isArray(d.asks)){BK.bids=d.bids.slice(0,10).map(x=>[+x[0],+x[1]]).filter(x=>x[0]>0);BK.asks=d.asks.slice(0,10).map(x=>[+x[0],+x[1]]).filter(x=>x[0]>0)}
@@ -1581,10 +1642,10 @@ function alist(){const L=AL.list;$('#alN').textContent=L.length?L.length:'';
   $('#alL').innerHTML=L.length?L.map((a,i)=>a.cond?`<div class="al"><div><b>${esc(a.s)} ${tfName(a.tf)}</b><small>${COND[a.cond]||''}</small></div><span class="k">${a.s===st.sym.s&&a.tf===st.tf?'watching':'open chart'}</span><button data-i="${i}" title="Delete alert" aria-label="Delete alert">✕</button></div>`:`<div class="al"><div><b>${esc(a.s)}</b><small>${a.dir>0?'Rises to':'Falls to'} ${fp(a.p)}</small></div><span class="k">${(()=>{const p=a.s===st.sym.s&&!REP.on?curP():GAME.priceOf(a.s);return isFinite(p)?((a.p/p-1)*100).toFixed(2)+'%':''})()}</span><button data-i="${i}" title="Delete alert" aria-label="Delete alert">✕</button></div>`).join(''):'<p>Price alerts: tap the bell at the bottom left of the chart, then tap a price. Signal alerts: pick one above and press Add. Signal alerts watch the coin and timeframe you are on</p>'}
 $('#alL').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)adel(+b.dataset.i)});
 function acheck(){let hit=false;for(let i=AL.list.length-1;i>=0;i--){const a=AL.list[i];if(REP.on&&a.s===st.sym.s)continue;
-  if(a.cond){if(a.s!==st.sym.s||a.tf!==st.tf||REP.on||!bars.length)continue;const lt=bars[bars.length-1].t;if(a.armT==null){a.armT=lt;a.was=condHit(a.cond);continue}const now=condHit(a.cond);const fire=now&&!a.was;a.was=now;if(!fire)continue;AL.list.splice(i,1);hit=true;const msg=a.s+' '+tfName(a.tf)+': '+COND[a.cond];GAME.toast('Signal alert!','lv',msg);GAME.alarm();try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Trader Arena signal alert',{body:msg})}catch(e){}continue}
+  if(a.cond){if(a.s!==st.sym.s||a.tf!==st.tf||REP.on||!bars.length)continue;const lt=bars[bars.length-1].t;if(a.armT==null){a.armT=lt;a.was=condHit(a.cond);continue}const now=condHit(a.cond);const fire=now&&!a.was;a.was=now;if(!fire)continue;AL.list.splice(i,1);hit=true;const msg=a.s+' '+tfName(a.tf)+': '+COND[a.cond];GAME.toast('Signal alert!','lv',msg);GAME.alarm();try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Traders Arena signal alert',{body:msg})}catch(e){}continue}
   const p=a.s===st.sym.s?curP():GAME.priceOf(a.s);if(!isFinite(p))continue;
   if(a.dir>0?p>=a.p:p<=a.p){AL.list.splice(i,1);hit=true;const msg=`${a.s} ${a.dir>0?'rose to':'fell to'} ${fp(a.p)}`;GAME.toast('Price alert!','lv',msg);GAME.alarm();
-    try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Trader Arena price alert',{body:msg})}catch(e){}}}
+    try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Traders Arena price alert',{body:msg})}catch(e){}}}
   if(hit){AL.sel=-1;asave();req()}}
 setInterval(acheck,1000);setInterval(alist,5000);alist();
 
