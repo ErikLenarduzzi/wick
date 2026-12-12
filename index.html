@@ -1315,7 +1315,7 @@ const QP={plan3:['Open 3 trades with a shield and 2% risk or less',3],target:['H
 function quests(){const d=today();if(S.q&&S.q.day===d)return S.q;let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const ids=Object.keys(QP),pick=[];while(pick.length<3){h=(h*1103515245+12345)>>>0;const id=ids[h%ids.length];if(!pick.includes(id))pick.push(id)}S.q={day:d,items:pick.map(id=>({id,p:0,done:false})),set:{}};persist();return S.q}
 function qev(id,key){if(REP.on)return;const Q=quests();for(const it of Q.items){if(it.id!==id||it.done)continue;
   if(key!=null){const a=Q.set[id]||(Q.set[id]=[]);if(!a.includes(key))a.push(key);it.p=a.length}else it.p++;
-  if(it.p>=QP[id][1]){it.done=true;gem(10);S.tokens++;setTimeout(()=>{toast('Quest complete','lv',QP[id][0]+' · +1 boost token');tune([659,784,988,1319]);xp(50)},1200)}}persist();hud()}
+  if(it.p>=QP[id][1]){it.done=true;gem(10,'Quest done');S.tokens++;setTimeout(()=>{toast('Quest complete','lv',QP[id][0]+' · +1 boost token');tune([659,784,988,1319]);xp(50)},1200)}}persist();hud()}
 setInterval(()=>{if(!document.hidden)qev('watch')},15000);
 $('#tf').addEventListener('click',e=>{const b=e.target.closest('button');if(b)qev('tfs',b.dataset.tf)});
 // ranks
@@ -1362,12 +1362,13 @@ const wep=l=>WEP.filter(w=>l>=w[0]).pop();
 const SKINS={rank:['Rank armor',0,null,'Changes color each rank'],ninja:['Shadow ninja',50,{a:'#2a2d3a',A:'#15171f',c:'#ff3d81',y:'#ff3d81'}],knight:['Gold knight',80,{a:'#ffc93c',A:'#b07a10',c:'#3de2ff'}],neon:['Neon runner',120,{a:'#3de2ff',A:'#b05cff',c:'#8cff3f',y:'#ff3d81'}],lava:['Lava golem',150,{a:'#ff5a1f',A:'#8a1d00',c:'#ffc93c',y:'#ffc93c'}],frost:['Frost guard',150,{a:'#dff6ff',A:'#7ab8d6',c:'#3d8bff'}],dragon:['Dragon slayer',0,{a:'#ff3d81',A:'#7a1d4c',c:'#ffc93c',y:'#ffc93c'},'Defeat a daily boss',()=>!!S.badges.slayer],legend:['Legend',0,{a:'#ffffff',A:'#ffc93c',c:'#b05cff',y:'#b05cff'},'Reach Legend rank',()=>S.rank>=4]};
 const CTHEMES={classic:['Classic',0,null],ocean:['Ocean',40,{up:'#3de2ff',dn:'#ff8a3d'}],sunset:['Sunset',40,{up:'#ffc93c',dn:'#b05cff'}],mono:['Mono',30,{up:'#e8e8ee',dn:'#6d7390'}],forest:['Forest',30,{up:'#5cc93c',dn:'#d94848'}]};
 const heroURI=()=>{const k=S.skin&&SKINS[S.skin]&&SKINS[S.skin][2];if(k)return px('hero',k);const a=ARM[Math.min(S.rank||0,4)];return px('hero',{a:a[0],A:a[1]})};
-function gem(n,why){if(REP.on||!(n>0))return;S.gems=(S.gems||0)+n;persist();if(why)setTimeout(()=>{toast('+'+n+' gems','lv',why);tune([988,1319])},1800)}
+function gem(n,why){if(REP.on||!(n>0))return;S.gems=(S.gems||0)+n;persist();try{GAME.more()}catch(e){}if(why)setTimeout(()=>{toast('+'+n+' gems','lv',why);tune([988,1319])},1800)}
 function applyTheme(){const t=CTHEMES[S.ctheme]&&CTHEMES[S.ctheme][2],r=document.documentElement.style;if(t){r.setProperty('--up',t.up);r.setProperty('--dn',t.dn)}else{r.removeProperty('--up');r.removeProperty('--dn')}}
 if(S.gemsInit==null){S.gemsInit=1;S.gems=(S.gems||0)+30}S.own=S.own||{};
 function lockerHTML(){const own=S.own,cell=(kind,id,it,img)=>{const req=it[4],has=it[1]===0&&!req||own[kind+':'+id]||(req&&req()),on=(kind==='skin'?(S.skin||'rank'):(S.ctheme||'classic'))===id;
     return `<div class="${on?'eq':''}">${img}<b>${it[0]}</b><span>${has?(on?'Equipped':'Owned'):req?it[3]:it[1]+' gems'}</span><button data-lk="${kind}:${id}" ${on||(!has&&req)?'disabled':''}>${on?'In use':has?'Equip':'Unlock'}</button></div>`};
-  return `<h4>Locker · ${S.gems||0} gems</h4><p class="k" style="margin:0 0 6px">Earn gems with winning on-plan trades, quests, rank ups and daily bosses. Gems are just for fun and can't be bought.</p>
+  return `<h4>Locker · ${S.gems||0} gems</h4><p class="k" style="margin:0 0 6px">How to earn gems (just for fun, they can't be bought):</p><ul class="k" style="margin:0 0 8px">
+<li>Win a trade that had a shield (stop) and 2% risk or less: +10 if it hits your target, +5 if you close it in profit</li><li>Finish a daily quest: +10 each</li><li>Rank up: +20</li><li>Beat the daily boss: +25</li></ul>
   <div class="arm lockr">${Object.entries(SKINS).map(([id,it])=>cell('skin',id,it,`<img src="${it[2]?px('hero',it[2]):px('hero',{a:ARM[Math.min(S.rank||0,4)][0],A:ARM[Math.min(S.rank||0,4)][1]})}" alt="">`)).join('')}</div>
   <h4>Chart colors</h4><div class="arm lockr">${Object.entries(CTHEMES).map(([id,it])=>cell('theme',id,it,`<span class="sw"><i style="background:${it[2]?it[2].up:'var(--up)'}"></i><i style="background:${it[2]?it[2].dn:'var(--dn)'}"></i></span>`)).join('')}</div>`}
 $('#statsBody').addEventListener('click',e=>{const b=e.target.closest('button[data-lk]');if(!b)return;const[kind,id]=b.dataset.lk.split(':'),it=(kind==='skin'?SKINS:CTHEMES)[id];if(!it)return;const key=kind+':'+id,has=it[1]===0&&!it[4]||S.own[key]||(it[4]&&it[4]());
@@ -1426,7 +1427,7 @@ function strike(who,cb){
 setInterval(()=>{if($('#arena').hidden||!AR.id||Date.now()<AR.until)return;const a=AR.acc;AR.acc=0;
   if(a>0)strike('hero');else if(a<0)strike('foe')},750);
 
-GAME.more=()=>{rankCheck();$('#hudHero').src=heroURI();const r=S.rank;$('#rank').innerHTML=`<span class="chev">${'<i></i>'.repeat(r+1)}</span>${RANKS[r][0]}`;$('#tok').textContent=S.tokens+' tokens';$('#statsBtn').title=(S.gems||0)+' gems · open the Locker in Profile';const Q=quests();$('#statsBtn').textContent='Profile · Quests '+Q.items.filter(i=>i.done).length+'/3'};
+GAME.more=()=>{rankCheck();$('#hudHero').src=heroURI();const r=S.rank;$('#rank').innerHTML=`<span class="chev">${'<i></i>'.repeat(r+1)}</span>${RANKS[r][0]}`;$('#tok').textContent=S.tokens+' tokens';$('#statsBtn').title=(S.gems||0)+' gems: spend them in the Locker in Profile';const Q=quests();$('#statsBtn').textContent='Profile · ◆'+(S.gems||0)+' · Quests '+Q.items.filter(i=>i.done).length+'/3'};
 
 // ===== recent trades + hp pops =====
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
