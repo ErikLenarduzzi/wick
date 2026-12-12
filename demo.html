@@ -306,6 +306,38 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #bookBody .bk i{position:absolute;top:0;bottom:0;right:0;opacity:.16;pointer-events:none}#bookBody .bk.a i{background:var(--dn)}#bookBody .bk.b i{background:var(--up)}
 #bookBody .mid{text-align:center;font-weight:700;padding:3px 0;font-size:14px}#bookBody .hd{display:grid;grid-template-columns:1fr 1fr 1fr;color:var(--mute);padding:2px 4px}#bookBody .hd span:nth-child(n+2){text-align:right}
 #bookBody p{color:var(--mute);margin:4px 0}
+#recBtns{display:flex;gap:6px;padding:8px 14px 0}#recBtns button{flex:1;margin:0;font-family:var(--px);font-size:12px;min-height:34px}#recBtns #allBtn{margin:0}
+#shareOv{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.7);display:grid;place-items:center;padding:16px}#shareOv .panel{max-width:min(640px,96vw);display:grid;gap:10px;padding:14px}#shareOv img{width:100%;image-rendering:auto;border:2px solid var(--line)}#shareOv .row{display:flex;gap:8px;flex-wrap:wrap}#shareOv .row button{flex:1;min-height:40px}
+#c2{position:absolute;right:8px;top:56px;z-index:4;width:min(44%,520px);height:min(46%,330px);min-width:260px;min-height:180px;resize:both;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);border:2px solid var(--line);box-shadow:0 6px 24px rgb(0 0 0/.5)}
+#c2 .c2h{display:flex;gap:4px;align-items:center;padding:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}#c2 select{min-height:28px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:12px;max-width:120px}
+#c2tf{display:flex;gap:2px}#c2tf button,#c2x{min-height:26px;padding:0 6px;font-size:11px;clip-path:none;border-width:1px}#c2tf button[aria-pressed=true]{background:var(--cyan);color:#120a22;border-color:var(--cyan)}#c2x{margin-left:auto}
+#cv2{flex:1;width:100%;min-height:0;display:block}#dbar #c2Btn[aria-pressed=true]{background:var(--cyan);color:#120a22}
+.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}.tools>*{flex-shrink:0}
+#dTog,#mnav{display:none}
+@media(max-width:700px){
+header{flex-wrap:nowrap;align-items:center}
+.brand{font-size:0;padding:0 10px;align-self:stretch;gap:0}.brand svg{width:16px;height:20px}
+.tools{padding:6px 8px;gap:6px}.tools .sep{display:none}.tools button,.tools .btn{min-height:34px;padding:0 10px;font-size:13px}
+#symBtn small{display:none}
+.note{width:auto!important;min-height:0!important;padding:0 8px;font-size:10px;align-self:stretch}#noteTx{display:none}
+#hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#hud::-webkit-scrollbar{display:none}#hud>div{flex-shrink:0;padding:6px 10px}#hud>div:nth-child(4){display:none}#hud small{font-size:10px}#hud .xp{width:60px}#xpt{display:none}
+#hud .end button{min-height:32px;padding:0 8px;font-size:11px}
+#wrap{min-height:64vh!important}
+#dTog{display:flex;position:absolute;left:8px;bottom:34px;z-index:5;min-height:38px;padding:0 12px;font-size:13px;background:rgb(0 0 0/.7)}
+#dbar{display:none;bottom:78px;max-width:calc(100% - 16px)}#dbar.open{display:flex}
+#c2{left:8px;right:8px;width:auto!important;top:8px;height:42%}
+#arena{transform:scale(.7)!important;transform-origin:top left}
+#legend{font-size:12px}
+aside section,aside details{scroll-margin-top:8px}
+#mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#mnav button{min-height:52px;border:0;border-radius:0;clip-path:none;background:none;font-family:var(--px);font-size:11px;color:var(--mute);justify-content:center}
+#mnav button.on{color:var(--cyan);box-shadow:inset 0 3px 0 var(--cyan)}
+body{padding-bottom:60px}
+footer{font-size:11px}
+#toasts{top:auto;bottom:70px}
+.go button{min-height:52px}
+#posList .pt,#pcRow button,#addRow button{min-height:40px}
+}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem('wick:skin')||'dark'}catch(e){document.documentElement.dataset.skin='dark'}</script>
 </head>
@@ -338,7 +370,9 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
     <canvas id="cv" tabindex="0" aria-label="Price chart"></canvas>
     <div id="legend"></div>
     <div id="indPop" class="panel" hidden></div>
-    <div id="dbar" role="toolbar" aria-label="Drawing tools"><button data-t="" aria-pressed="true" title="Cursor: pan the chart, click a drawing to select it"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3l10 7-5 1-2 5z"/></svg></button><button data-t="trend" aria-pressed="false" title="Trend line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 16L17 4"/><rect x="2" y="15" width="2" height="2"/><rect x="16" y="3" width="2" height="2"/></svg></button><button data-t="ray" aria-pressed="false" title="Ray: a line that runs on to the right"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 15L18 5"/><rect x="2" y="14" width="2" height="2"/></svg></button><button data-t="arrow" aria-pressed="false" title="Arrow"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 16L16 4M9 4h7v7"/></svg></button><button data-t="hline" aria-pressed="false" title="Horizontal line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M2 10h16"/></svg></button><button data-t="box" aria-pressed="false" title="Box (zone)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="5" width="14" height="10"/></svg></button><button data-t="pos" aria-pressed="false" title="Long or short position: tap the entry, drag up for a long target or down for a short target. The stop is set at half the distance (2:1)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="3" width="14" height="7" stroke-width="1.6"/><rect x="3" y="10" width="14" height="5" stroke-width="1.6" stroke-dasharray="2 2"/></svg></button><button data-t="text" aria-pressed="false" title="Text note: tap where the note goes, type, then press Enter"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 4h12M10 4v13"/></svg></button><button data-t="fib" aria-pressed="false" title="Fibonacci retracement"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 4h14M3 8h14M3 12h14M3 16h14" stroke-width="1.6"/></svg></button><button data-t="alert" aria-pressed="false" title="Price alert: tap the chart at a price to be alerted when it gets there"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 14V9a5 5 0 0110 0v5l2 2H3z"/><path d="M8 18h4"/></svg></button><button id="dCol" title="Colour for new and selected drawings"><span id="dSw"></span></button><button id="dUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button><button id="dDel" title="Delete selected drawing, or tap twice to clear all"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 6h12M8 6V3h4v3M6 6l1 11h6l1-11"/></svg></button><button id="repBtn" aria-pressed="false" title="Replay: rewind the chart and play it back candle by candle to practise"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9 4v12L2 10zM17 4v12l-7-6z"/></svg><span class="rl">Replay</span></button></div>
+    <button id="dTog" aria-expanded="false" title="Drawing tools">✎ Draw</button>
+    <div id="dbar" role="toolbar" aria-label="Drawing tools"><button data-t="" aria-pressed="true" title="Cursor: pan the chart, click a drawing to select it"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3l10 7-5 1-2 5z"/></svg></button><button data-t="trend" aria-pressed="false" title="Trend line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 16L17 4"/><rect x="2" y="15" width="2" height="2"/><rect x="16" y="3" width="2" height="2"/></svg></button><button data-t="ray" aria-pressed="false" title="Ray: a line that runs on to the right"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 15L18 5"/><rect x="2" y="14" width="2" height="2"/></svg></button><button data-t="arrow" aria-pressed="false" title="Arrow"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 16L16 4M9 4h7v7"/></svg></button><button data-t="hline" aria-pressed="false" title="Horizontal line"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M2 10h16"/></svg></button><button data-t="box" aria-pressed="false" title="Box (zone)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="5" width="14" height="10"/></svg></button><button data-t="pos" aria-pressed="false" title="Long or short position: tap the entry, drag up for a long target or down for a short target. The stop is set at half the distance (2:1)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="3" width="14" height="7" stroke-width="1.6"/><rect x="3" y="10" width="14" height="5" stroke-width="1.6" stroke-dasharray="2 2"/></svg></button><button data-t="text" aria-pressed="false" title="Text note: tap where the note goes, type, then press Enter"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 4h12M10 4v13"/></svg></button><button data-t="fib" aria-pressed="false" title="Fibonacci retracement"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 4h14M3 8h14M3 12h14M3 16h14" stroke-width="1.6"/></svg></button><button data-t="alert" aria-pressed="false" title="Price alert: tap the chart at a price to be alerted when it gets there"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 14V9a5 5 0 0110 0v5l2 2H3z"/><path d="M8 18h4"/></svg></button><button id="dCol" title="Colour for new and selected drawings"><span id="dSw"></span></button><button id="dUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button><button id="dDel" title="Delete selected drawing, or tap twice to clear all"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 6h12M8 6V3h4v3M6 6l1 11h6l1-11"/></svg></button><button id="repBtn" aria-pressed="false" title="Replay: rewind the chart and play it back candle by candle to practise"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9 4v12L2 10zM17 4v12l-7-6z"/></svg><span class="rl">Replay</span></button><button id="c2Btn" aria-pressed="false" title="Second chart: watch another coin or timeframe at the same time"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="7" height="12"/><rect x="11" y="4" width="7" height="12"/></svg></button></div>
+    <div id="c2" hidden><div class="c2h"><select id="c2s" aria-label="Second chart symbol"></select><div id="c2tf" role="group" aria-label="Second chart timeframe"></div><button id="c2x" title="Close second chart" aria-label="Close second chart">✕</button></div><canvas id="cv2" aria-label="Second price chart"></canvas></div>
     
     <div id="repBar" hidden><span class="tag">Replay</span><span id="repWhen">Tap a candle to start</span><button id="repPlay">Play</button><button id="repStep" title="Next candle (right arrow)">Step</button><button id="repSpd" title="Playback speed">1x</button><button id="repExit">Exit</button></div>
     <div id="arena" hidden><button id="arMin" title="Minimize the fight" aria-label="Minimize the fight">–</button><div id="arenaMsg"></div><div class="fighter" id="fHero"><div class="hpb"><i id="hpHero"></i><b id="shMark" hidden></b></div><em class="hpn" id="hpHeroN">HP 100</em><div class="spr"><img id="imgHero" alt=""><img id="imgWep" class="wep" alt=""></div><small id="nmHero">You</small></div><div class="vs">VS</div><div class="fighter" id="fFoe"><div class="hpb foe"><i id="hpFoe"></i></div><em class="hpn" id="hpFoeN">HP 100</em><div class="spr"><img id="imgFoe" alt=""></div><small id="nmFoe">Bear</small></div></div>
@@ -374,12 +408,13 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
   </section>
   <details id="bookSec" open><summary><h2>Order book <span id="bookTabs"><button data-bt="book" aria-pressed="true">Book</button><button data-bt="trades" aria-pressed="false">Trades</button></span></h2></summary><div id="bookBody"></div></details>
   <section id="alertsSec"><h2>Alerts <span id="alN"></span></h2><div id="alAdd"><select id="alCond" aria-label="Alert condition"><option value="rsiLo">RSI drops below 30</option><option value="rsiHi">RSI rises above 70</option><option value="maUp">Price crosses above MA 50</option><option value="maDn">Price crosses below MA 50</option><option value="gold">MA 20 crosses above MA 50</option><option value="death">MA 20 crosses below MA 50</option><option value="macdUp">MACD crosses above signal</option><option value="macdDn">MACD crosses below signal</option></select><button id="alAddBtn">Add</button></div><div id="alL"></div></section>
-  <section id="recent"><h2>Recent trades <span id="wlr"></span></h2><div id="rec"></div><button id="allBtn">All stats</button></section>
+  <section id="recent"><h2>Recent trades <span id="wlr"></span></h2><div id="rec"></div><div id="recBtns"><button id="allBtn">All stats</button><button id="shareBtn" title="Make a picture of your last trade to share">Share last trade</button></div></section>
   <h2>Watchlist</h2>
     <div id="wl"></div>
   </aside>
 </main>
 <footer><span>Prices are simulated for practice. Import a CSV to chart real data.</span><span class="hint">Draw with the tools at the bottom left · Drag to pan · scroll or pinch to zoom · type any letter to search · double-click to reset</span></footer>
+<nav id="mnav" aria-label="Sections"><button data-go="top">Chart</button><button data-go="#trade">Trade</button><button data-go="#bookSec">Book</button><button data-go="#alertsSec">Alerts</button><button data-go="stats">Profile</button></nav>
 <div id="search" hidden><div class="panel" role="dialog" aria-label="Symbol search"><input id="q" placeholder="Search symbol or name" autocomplete="off" spellcheck="false"><div id="res"></div></div></div>
 <div id="toastsHolder"></div>
 <div id="stats" hidden><div class="panel" role="dialog" aria-label="Player stats"><h3>Player stats <button id="statsX">Close</button></h3><div id="statsBody"></div><button id="resetAcct">Start over with $10,000</button></div></div>
@@ -1316,6 +1351,28 @@ function recent(){const h=S.hist,w=h.filter(x=>x.total>0).length;$('#wlr').inner
   $('#rec').innerHTML=h.length?h.slice(0,6).map(x=>{const ic=x.reason==='liq'?'skull':x.total>0?'coin':x.reason==='stop'?'shield':(x.side>0?'bear':'bull');const rs={target:'Target',stop:'Shield',liq:'K.O.',boost:'Boost',manual:'Closed'}[x.reason]||'Closed';
     return `<div class="tr"><img src="${px(ic)}" alt=""><div>${esc(x.s)} ${x.side>0?'Long':'Short'}${x.lev>1?' '+x.lev+'x':''}<small>${rs} · ${ago(x.t)}</small></div><span class="pl ${x.total>=0?'upc':'dnc'}">${sgn(x.total)}</span></div>`}).join(''):'<p>No trades yet. Your wins and losses show up here.</p>'}
 $('#allBtn').addEventListener('click',()=>$('#statsBtn').click());
+// ===== share card =====
+function shareCard(h){const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const win=h.total>0,col=win?'#8cff3f':'#ff3d81';g.fillStyle='#0b0614';g.fillRect(0,0,W,H);
+  g.strokeStyle='#1b1131';g.lineWidth=2;for(let x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  g.fillStyle=col;g.fillRect(0,0,W,10);g.fillRect(0,H-10,W,10);
+  const draw=(uri,x,y,sz)=>new Promise(r=>{const im=new Image();im.onload=()=>{g.drawImage(im,x,y,sz,sz);r()};im.onerror=r;im.src=uri});
+  const T={s:h.s,side:h.side,boss:0};const mo=monOf(T);
+  return Promise.all([draw(heroURI(),90,250,240),draw(win?px('coin'):mo.img,870,250,240)]).then(()=>{
+    g.textBaseline='top';g.fillStyle='#ffc93c';g.font='700 34px "Silkscreen","Courier New",monospace';g.fillText('WICK · PAPER TRADE',90,60);
+    g.fillStyle='#f1eaff';g.font='600 40px "Chakra Petch",system-ui,sans-serif';g.fillText(`${h.side>0?'Long':'Short'} ${h.s}${h.lev>1?' · '+h.lev+'x':''}`,90,120);
+    g.fillStyle=col;g.font='700 96px "Silkscreen","Courier New",monospace';g.textAlign='center';g.fillText((h.pct>=0?'+':'')+h.pct.toFixed(2)+'%',W/2,270);
+    g.font='600 40px "Chakra Petch",system-ui,sans-serif';g.fillText(sgn(h.total),W/2,390);
+    g.fillStyle='#a092c8';g.font='600 28px "Chakra Petch",system-ui,sans-serif';const rs={target:'Target hit',stop:'Shield hit',liq:'K.O. (liquidated)',boost:'Boost round',manual:'Closed'}[h.reason]||'Closed';
+    g.fillText(rs+(h.entry!=null?' · '+fmt(h.entry)+' → '+fmt(h.exit):''),W/2,450);
+    g.fillStyle='#f1eaff';g.font='700 30px "Silkscreen","Courier New",monospace';g.fillText(win?'K.O.! VICTORY':'FLED THE FIGHT',W/2,520);
+    g.textAlign='left';g.fillStyle='#a092c8';g.font='600 24px "Chakra Petch",system-ui,sans-serif';g.fillText('Rank '+RANKS[S.rank][0]+' · LV '+lvl(S.xp)+' · paper money, not financial advice',90,570);
+    return c})}
+$('#shareBtn').addEventListener('click',async()=>{const h=S.hist[0];if(!h){toast('No trades yet','dn','Close a trade first');return}const c=await shareCard(h);const url=c.toDataURL('image/png');
+  const ov=document.createElement('div');ov.id='shareOv';ov.innerHTML=`<div class="panel" role="dialog" aria-label="Share trade"><img alt="Trade card"><div class="row"><button id="shDl">Download picture</button>${navigator.share?'<button id="shGo">Share…</button>':''}<button id="shX">Close</button></div></div>`;
+  ov.querySelector('img').src=url;document.body.append(ov);const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.querySelector('#shX').addEventListener('click',close);
+  ov.querySelector('#shDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=url;a.download='wick-trade.png';document.body.append(a);a.click();a.remove()});
+  const sg=ov.querySelector('#shGo');if(sg)sg.addEventListener('click',()=>c.toBlob(async b=>{try{const file=new File([b],'wick-trade.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My Wick trade'});else await navigator.share({title:'My Wick trade',text:`${h.side>0?'Long':'Short'} ${h.s} ${(h.pct>=0?'+':'')+h.pct.toFixed(2)}% on Wick (paper trade)`})}catch(e){}}))});
 setInterval(recent,30000);
 function dpop(sel,v,col){if(Math.abs(v)<1)return;const e=document.createElement('span');e.className='dpop';e.style.color=col;e.textContent=(v>0?'+':'')+Math.round(v);$(sel).append(e);setTimeout(()=>e.remove(),950)}
 GAME.more2=recent;hud();riskTx();posBox();boostLive();recent();
@@ -1400,6 +1457,45 @@ function tedit(p,idx){const w=$('#wrap'),inp=document.createElement('input');inp
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true));w.append(inp);setTimeout(()=>inp.focus(),0)}
 function dundo(){if(!DR.undo.length)return;DR.list=JSON.parse(DR.undo.pop());DR.sel=-1;dsave();req()}
 function ddel(){if(DR.sel<0)return;snap();DR.list.splice(DR.sel,1);DR.sel=-1;dsave();req()}
+
+// ===== second chart =====
+const C2={on:false,s:'',tf:900,bars:[],ws:null,tok:0};
+try{Object.assign(C2,JSON.parse(localStorage.getItem('wick:c2'))||{})}catch(e){}
+const c2save=()=>{try{localStorage.setItem('wick:c2',JSON.stringify({on:C2.on,s:C2.s,tf:C2.tf}))}catch(e){}};
+const cv2=$('#cv2'),cx2=cv2.getContext('2d');
+$('#c2s').innerHTML=SYMS.map(m=>`<option value="${esc(m.s)}">${esc(m.s)}</option>`).join('');
+$('#c2tf').innerHTML=TFS.filter(t=>t[1]<604800).map(([l,v])=>`<button data-v="${v}">${l}</button>`).join('');
+async function c2load(){const my=++C2.tok;if(C2.ws){C2.ws.onclose=null;try{C2.ws.close()}catch(e){}C2.ws=null}C2.bars=[];c2draw();
+  const m=SYMS.find(x=>x.s===C2.s);if(!m)return;
+  if(typeof fetchK==='function'){try{const b=await fetchK(m.s,C2.tf);if(my!==C2.tok)return;C2.bars=b;c2draw();
+      const ws=new WebSocket(`${WSB}/ws/${m.s.toLowerCase()}@kline_${IV[C2.tf]}`);C2.ws=ws;ws.onmessage=e=>{if(my!==C2.tok)return;let k;try{k=JSON.parse(e.data).k}catch(_){return}if(!k)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v},L=C2.bars,last=L[L.length-1];if(last&&last.t===b.t)L[L.length-1]=b;else if(!last||b.t>last.t)L.push(b);c2draw()};
+      ws.onclose=()=>{if(my===C2.tok)setTimeout(()=>{if(my===C2.tok&&C2.on)c2load()},4000)}}catch(e){}}
+  else{C2.bars=gen(m,C2.tf,live[m.s].p);c2draw()}}
+function c2tick(){if(!C2.on||typeof fetchK==='function'||!C2.bars.length)return;const p=live[C2.s]?.p;if(!p)return;const now=Date.now()/1000,L=C2.bars;let last=L[L.length-1];
+  if(now>=last.t+C2.tf)L.push({t:Math.floor(now/C2.tf)*C2.tf,o:last.c,h:Math.max(last.c,p),l:Math.min(last.c,p),c:p,v:0});else{last.c=p;last.h=Math.max(last.h,p);last.l=Math.min(last.l,p)}c2draw()}
+setInterval(c2tick,1000);
+function c2draw(){if(!C2.on)return;const W=cv2.clientWidth,H=cv2.clientHeight;if(!W||!H)return;const dpr=window.devicePixelRatio||1;if(cv2.width!==Math.round(W*dpr)||cv2.height!==Math.round(H*dpr)){cv2.width=Math.round(W*dpr);cv2.height=Math.round(H*dpr)}
+  const g=cx2;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const B=C2.bars;g.font='600 11px "Chakra Petch",system-ui,sans-serif';
+  if(!B.length){g.fillStyle=C.mute;g.textAlign='center';g.textBaseline='middle';g.fillText('Loading…',W/2,H/2);return}
+  const AX2=64,pw=W-AX2,bw=7,n=Math.min(B.length,Math.floor(pw/bw)),i0=B.length-n,top=18,bot=H-8;let lo=Infinity,hi=-Infinity;for(let i=i0;i<B.length;i++){lo=Math.min(lo,B[i].l);hi=Math.max(hi,B[i].h)}const pd=(hi-lo)*.05||hi*.003;lo-=pd;hi+=pd;
+  const Y=p=>top+(hi-p)/(hi-lo)*(bot-top),X=i=>pw-(B.length-1-i)*bw-bw;const d=B[B.length-1].c,dc=d>=1000?2:d>=10?3:d>=1?4:6,f2=v=>v.toLocaleString(undefined,{minimumFractionDigits:dc,maximumFractionDigits:dc});
+  g.strokeStyle=C.grid;g.lineWidth=1;g.fillStyle=C.mute;g.textAlign='left';g.textBaseline='middle';for(let k=0;k<=4;k++){const p=lo+(hi-lo)*k/4,y=Math.round(Y(p))+.5;g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();g.fillText(f2(p),pw+4,y)}
+  const cs=B.map(b=>b.c),ma=sma(cs,20);g.beginPath();let on=false;for(let i=i0;i<B.length;i++){if(!isFinite(ma[i])){on=false;continue}on?g.lineTo(X(i),Y(ma[i])):g.moveTo(X(i),Y(ma[i]));on=true}g.strokeStyle='#3b82f6';g.lineWidth=1.3;g.stroke();
+  for(let i=i0;i<B.length;i++){const b=B[i],x=Math.round(X(i)),up=b.c>=b.o;g.fillStyle=up?C.up:C.dn;g.fillRect(x,Y(b.h),1,Math.max(1,Y(b.l)-Y(b.h)));g.fillRect(x-2,Math.min(Y(b.o),Y(b.c)),5,Math.max(1,Math.abs(Y(b.c)-Y(b.o))))}
+  const last=B[B.length-1],ly=Math.round(Y(last.c))+.5,lc=last.c>=last.o?C.up:C.dn;g.setLineDash([2,3]);g.strokeStyle=lc;g.beginPath();g.moveTo(0,ly);g.lineTo(pw,ly);g.stroke();g.setLineDash([]);g.fillStyle=lc;g.fillRect(pw+1,ly-9,AX2-2,18);g.fillStyle='#fff';g.fillText(f2(last.c),pw+4,ly);
+  const ch=(last.c/(B[Math.max(0,B.length-25)].c)-1)*100;g.fillStyle=C.ink;g.textBaseline='top';g.fillText(C2.s+' · '+(TFS.find(t=>t[1]===C2.tf)||[''])[0],6,3);}
+function c2sync(){$('#c2').hidden=!C2.on;$('#c2Btn').setAttribute('aria-pressed',C2.on);$('#c2s').value=C2.s;for(const b of $('#c2tf').children)b.setAttribute('aria-pressed',+b.dataset.v===C2.tf)}
+function c2open(on){C2.on=on;if(on&&!SYMS.some(m=>m.s===C2.s))C2.s=(SYMS.find(m=>m.s!==st.sym.s)||SYMS[0]).s;c2save();c2sync();if(on)c2load();else{C2.tok++;if(C2.ws){C2.ws.onclose=null;try{C2.ws.close()}catch(e){}C2.ws=null}}}
+$('#c2Btn').addEventListener('click',()=>c2open(!C2.on));$('#c2x').addEventListener('click',()=>c2open(false));
+$('#c2s').addEventListener('change',e=>{C2.s=e.target.value;c2save();c2load()});
+$('#c2tf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;C2.tf=+b.dataset.v;c2save();c2sync();c2load()});
+new ResizeObserver(()=>c2draw()).observe(cv2);
+if(C2.on)setTimeout(()=>c2open(true),300);
+
+// ===== phone layout =====
+$('#dTog').addEventListener('click',()=>{const o=$('#dbar').classList.toggle('open');$('#dTog').setAttribute('aria-expanded',o)});
+$('#mnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;for(const x of $('#mnav').children)x.classList.toggle('on',x===b);
+  if(g==='top')window.scrollTo({top:0,behavior:'smooth'});else if(g==='stats')$('#statsBtn').click();else{const el=$(g);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}}});
 
 // ===== order book + trades feed =====
 const fq=q=>q<1?q.toFixed(4):q<1000?q.toFixed(2):fv(q);
