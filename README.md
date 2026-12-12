@@ -23,3 +23,9 @@ Everything is paper money. Nothing here places real orders or gives financial ad
 
 Open `index.html` in a browser, or visit the GitHub Pages link for this repository.
 Progress (XP, paper balance) is saved in your browser's local storage.
+
+## Install as an app
+
+Traders Arena is an installable web app (PWA). On Android or desktop Chrome/Edge, use the **Install app** button at the bottom of the page or in Profile. On iPhone/iPad, open the site in Safari, tap Share, then **Add to Home Screen**. The app opens full screen and still starts offline (live prices need internet).
+
+Files: `manifest.webmanifest`, `sw.js` (caches only this site's own files, never market data) and `icons/`. The site is ready to be wrapped for Google Play with PWABuilder (pwabuilder.com).
