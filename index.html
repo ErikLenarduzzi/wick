@@ -188,7 +188,7 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #hudHero{width:36px;height:36px;image-rendering:pixelated}
 .wepline{display:flex;align-items:center;gap:8px;font-family:var(--px);font-size:13px;color:var(--gold);min-height:32px}
 .wepline img{width:32px;height:32px;image-rendering:pixelated}
-#arena{position:absolute;left:12px;top:92px;z-index:3;display:flex;align-items:flex-end;gap:10px;padding:44px 14px 8px;background:rgb(0 0 0/.6);border:2px solid var(--line);pointer-events:none}
+#arena{position:absolute;left:12px;top:92px;z-index:3;display:flex;align-items:flex-end;gap:34px;padding:44px 14px 8px;background:rgb(0 0 0/.6);border:2px solid var(--line);pointer-events:none}
 #arena.boss{border-color:var(--gold);box-shadow:0 0 18px rgb(255 201 60/.3)}#arena.win{border-color:var(--up)}#arena.lose{border-color:var(--dn)}#arena.retreat{border-color:var(--cyan)}
 .fighter{display:grid;justify-items:center;gap:4px;width:86px}
 .fighter small{font-family:var(--px);font-size:13px;color:var(--mute);white-space:nowrap}
@@ -241,6 +241,23 @@ aside{overflow-y:auto}#wl{overflow:visible;flex:none}
 #dbar button[aria-pressed=true]{background:var(--cyan);color:#120a22;border-color:var(--cyan)}
 #dbar button.armed{background:var(--dn);color:#120a22;border-color:var(--dn)}
 #dSw{width:16px;height:16px;display:block;border:2px solid var(--ink)}
+
+#arena .fighter{transition:none}
+.lunge-r{animation:lr .42s ease-out!important}.lunge-l{animation:ll .42s ease-out!important}
+@keyframes lr{35%{transform:translateX(58px)}55%{transform:translateX(52px)}}
+@keyframes ll{35%{transform:translateX(-58px)}55%{transform:translateX(-52px)}}
+.spr .wep{transform-origin:15% 85%}
+.swing{animation:swing .42s ease-out}
+@keyframes swing{0%{transform:rotate(-55deg)}35%{transform:rotate(70deg)}100%{transform:rotate(0)}}
+.proj{position:absolute;width:14px;height:6px;background:#3de2ff;box-shadow:0 0 10px #3de2ff,0 0 3px #fff;z-index:2;animation:shoot .25s linear forwards}
+.proj.big{width:18px;height:12px;background:#ff8a3d;box-shadow:0 0 14px #ff8a3d,0 0 4px #fff}
+@keyframes shoot{to{transform:translateX(var(--dx))}}
+.fx{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;z-index:3;animation:fx .35s ease-out forwards}
+.fx.slash{background:linear-gradient(135deg,transparent 44%,#fff 46%,#fff 54%,transparent 56%)}
+.fx.claw{background:linear-gradient(45deg,transparent 30%,#ff3d81 31%,#ff3d81 35%,transparent 36%,transparent 47%,#ff3d81 48%,#ff3d81 52%,transparent 53%,transparent 64%,#ff3d81 65%,#ff3d81 69%,transparent 70%)}
+.fx.boom{border-radius:50%;background:radial-gradient(#fff 0 20%,#ffc93c 30%,#ff8a3d 55%,transparent 70%)}
+@keyframes fx{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lunge-r,.lunge-l,.swing,.proj,.fx{animation:none!important}.proj,.fx{display:none}}
 @media(prefers-reduced-motion:reduce){.toast,#boost.on,.fu,.fd{animation:none}}
 :root[data-skin=dark]{--bg:#050506;--panel:#0f0f12;--ink:#ececf0;--mute:#8b8b96;--line:#26262d;--grid:#141418;--pink:#121215;--cross:#8b8b96}
 :root[data-skin=dark] body::after{background:none}
@@ -1045,26 +1062,46 @@ function arena(){
   if(!T){el.hidden=true;AR.id='';return}
   const p=priceOf(T.s);if(!isFinite(p))return;
   if(AR.id!==T.id){AR.id=T.id;AR.last=p;AR.hh=NaN;AR.fh=NaN;el.hidden=false;el.className=T.boss?'boss':'';const w=wep(T.lev);
-    $('#imgFoe').src=px(T.side>0?'bear':'bull');$('#imgHero').src=heroURI();$('#imgWep').src=px(w[2]);$('#imgWep').style.visibility='';
+    $('#imgFoe').src=px(T.side>0?'bear':'bull');$('#imgHero').src=heroURI();$('#imgWep').src=px(w[2]);$('#imgWep').style.visibility='';AR.w=w[2];AR.acc=0;AR.dh=0;AR.df=0;
     $('#nmFoe').textContent=(T.boss?'Boss ':'')+(T.side>0?'Bear':'Bull');$('#nmHero').textContent=w[1];$('#arenaMsg').textContent=T.boss?'Boss fight':(T.side>0?'A bear appears':'A bull appears')}
   let foe,hero;const mv=p-T.entry;
   if(B){const pnl=Math.max(-B.margin,B.side*mv*B.qty);foe=1-Math.max(0,pnl)/B.margin;hero=1+Math.min(0,pnl)/(B.margin*.9)}
   else{foe=T.tp!=null?1-mv/(T.tp-T.entry):1-T.side*mv/T.entry/.04;const st0=T.liq!=null?T.liq:T.sl;hero=st0!=null?1-mv/(st0-T.entry):1+Math.min(0,T.side*mv/T.entry)/.1}
   const sm=$('#shMark');if(!B&&T.sl!=null&&T.liq!=null){const f=cl01(1-(T.sl-T.entry)/(T.liq-T.entry));sm.hidden=false;sm.style.left='calc('+f*100+'% - 1px)'}else sm.hidden=true;
   foe=cl01(foe);hero=cl01(hero);$('#hpFoe').style.width=foe*100+'%';$('#hpHero').style.width=hero*100+'%';$('#hpFoeN').textContent='HP '+Math.round(foe*100);$('#hpHeroN').textContent='HP '+Math.round(hero*100);$('#fHero').classList.toggle('low',hero<.25);
-  if(isFinite(AR.hh)){dpop('#fHero',(hero-AR.hh)*100,hero<AR.hh?'var(--dn)':'var(--up)');dpop('#fFoe',(foe-AR.fh)*100,foe<AR.fh?'var(--up)':'var(--dn)')}AR.hh=hero;AR.fh=foe;
-  const d=T.side*(p-AR.last);if(d>0)anim('#fFoe','dmg');else if(d<0)anim('#fHero','hit');AR.last=p;
+  if(isFinite(AR.hh)){AR.dh+=(hero-AR.hh)*100;AR.df+=(foe-AR.fh)*100}AR.hh=hero;AR.fh=foe;
+  AR.acc+=T.side*(p-AR.last);AR.last=p;
 }
-function arenaEnd(kind){const el=$('#arena');if(el.hidden)return;AR.until=Date.now()+2800;AR.id='';
+function arenaEnd(kind){const el=$('#arena');if(el.hidden)return;AR.until=Date.now()+3200;AR.id='';
+  if(kind==='win'||kind==='liq'){strike(kind==='win'?'hero':'foe',()=>arenaShow(kind));return}arenaShow(kind)}
+function arenaShow(kind){const el=$('#arena');
   const m=$('#arenaMsg');
   if(kind==='win'){$('#imgFoe').src=px('coin');m.textContent='Victory! Loot dropped';el.className='win';$('#hpFoe').style.width='0%';$('#hpFoeN').textContent='HP 0'}
   else if(kind==='liq'){$('#imgHero').src=px('skull');$('#imgWep').style.visibility='hidden';m.textContent='K.O.!';el.className='lose';$('#hpHero').style.width='0%';$('#hpHeroN').textContent='HP 0'}
   else if(kind==='stop'){$('#imgHero').src=px('shield');$('#imgWep').style.visibility='hidden';m.textContent='Shield held. Retreat';el.className='retreat'}
   else{m.textContent=kind==='lose'?'Fled the fight':'Draw';el.className='retreat'}
-  setTimeout(()=>{if(Date.now()>=AR.until){AR.until=0;arena()}},2900)}
+  setTimeout(()=>{if(Date.now()>=AR.until){AR.until=0;arena()}},3300)}
 const master=(l)=>{const w=wep(l||1)[1];S.mastery=S.mastery||{};S.mastery[w]=(S.mastery[w]||0)+1};
 setInterval(arena,500);
 wepLine();
+
+// ===== fight loop: fighters attack each other =====
+AR.acc=0;AR.dh=0;AR.df=0;
+function fx(sel,kind){const sp=$(sel+' .spr'),e=document.createElement('span');e.className='fx '+kind;sp.append(e);setTimeout(()=>e.remove(),400)}
+function strike(who,cb){
+  const el=$('#arena');if(el.hidden){cb&&cb();return}
+  const ranged=AR.w==='blaster'||AR.w==='cannon';
+  if(who==='hero'){
+    if(ranged){const h=$('#fHero'),f=$('#fFoe'),pr=document.createElement('div');pr.className='proj'+(AR.w==='cannon'?' big':'');
+      const x0=h.offsetLeft+h.offsetWidth-6,x1=f.offsetLeft+f.offsetWidth/2-8;pr.style.left=x0+'px';pr.style.top=(h.offsetTop+h.offsetHeight-58)+'px';pr.style.setProperty('--dx',(x1-x0)+'px');el.append(pr);setTimeout(()=>pr.remove(),260);beep(AR.w==='cannon'?140:1200,.06)}
+    else{const h=$('#fHero');h.classList.remove('lunge-r');void h.offsetWidth;h.classList.add('lunge-r');const w=$('#imgWep');w.classList.remove('swing');void w.offsetWidth;w.classList.add('swing');setTimeout(()=>{h.classList.remove('lunge-r');w.classList.remove('swing')},450)}
+    setTimeout(()=>{anim('#fFoe','dmg');fx('#fFoe',ranged?'boom':'slash');beep(880,.05);dpop('#fFoe',AR.df,'var(--up)');dpop('#fHero',AR.dh,AR.dh<0?'var(--dn)':'var(--up)');AR.df=0;AR.dh=0;cb&&cb()},ranged?250:160)}
+  else{const f=$('#fFoe');f.classList.remove('lunge-l');void f.offsetWidth;f.classList.add('lunge-l');setTimeout(()=>f.classList.remove('lunge-l'),450);
+    setTimeout(()=>{anim('#fHero','hit');fx('#fHero','claw');beep(180,.08);dpop('#fHero',AR.dh,'var(--dn)');dpop('#fFoe',AR.df,AR.df>0?'var(--dn)':'var(--up)');AR.df=0;AR.dh=0;cb&&cb()},160)}
+}
+setInterval(()=>{if($('#arena').hidden||!AR.id||Date.now()<AR.until)return;const a=AR.acc;AR.acc=0;
+  if(a>0)strike('hero');else if(a<0)strike('foe')},750);
+
 GAME.more=()=>{rankCheck();$('#hudHero').src=heroURI();const r=S.rank;$('#rank').innerHTML=`<span class="chev">${'<i></i>'.repeat(r+1)}</span>${RANKS[r][0]}`;$('#tok').textContent=S.tokens+' tokens';const Q=quests();$('#statsBtn').textContent='Profile · Quests '+Q.items.filter(i=>i.done).length+'/3'};
 
 // ===== recent trades + hp pops =====
