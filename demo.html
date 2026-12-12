@@ -393,7 +393,7 @@ const SYMS=[
  {s:'EURUSD',n:'Euro / US Dollar',k:'Forex',p:1.1642,v:.07,d:5,vol:9e4},
  {s:'XAUUSD',n:'Gold spot / US Dollar',k:'Metal',p:4185,v:.16,d:2,vol:1.2e5}];
 const TFS=[['1m',60],['5m',300],['15m',900],['1h',3600],['4h',14400],['1D',86400],['1W',604800]];
-const INDS=[{id:'sma20',l:'MA 20',col:'#3b82f6'},{id:'sma50',l:'MA 50',col:'#c026d3'},{id:'ema21',l:'EMA 21',col:'#f59e0b'},{id:'bb',l:'Bollinger 20, 2',col:'#8b8fd8'},{id:'vol',l:'Volume',col:'#00a86b'},{id:'rsi',l:'RSI 14',col:'#8b5cf6'},{id:'smc',l:'Structure (BOS / CHoCH)',col:'#3de2ff'},{id:'fvg',l:'Fair value gaps',col:'#ffc93c'}];
+const INDS=[{id:'sma20',l:'MA 20',col:'#3b82f6'},{id:'sma50',l:'MA 50',col:'#c026d3'},{id:'ema21',l:'EMA 21',col:'#f59e0b'},{id:'bb',l:'Bollinger 20, 2',col:'#8b8fd8'},{id:'vol',l:'Volume',col:'#00a86b'},{id:'vwap',l:'VWAP',col:'#00c2a8'},{id:'rsi',l:'RSI 14',col:'#8b5cf6'},{id:'macd',l:'MACD 12, 26, 9',col:'#3de2ff'},{id:'stoch',l:'Stochastic 14, 3',col:'#ffc93c'},{id:'atr',l:'ATR 14',col:'#ff8a3d'},{id:'smc',l:'Structure (BOS / CHoCH)',col:'#3de2ff'},{id:'fvg',l:'Fair value gaps',col:'#ffc93c'}];
 
 let saved={};try{saved=JSON.parse(localStorage.getItem('wick:v1'))||{}}catch(e){}
 const st={sym:SYMS.find(m=>m.s===saved.sym)||SYMS[0],tf:TFS.find(t=>t[0]===saved.tf)?.[1]||3600,on:Object.assign({sma20:1,sma50:1,ema21:0,bb:0,vol:1,rsi:1,smc:0,fvg:0,lbl:0},saved.on||{})};
@@ -469,7 +469,11 @@ function drawSMC(X,Y,i0,i1,pw){
     if(g.end>=0&&bars[g.end].t>=NOT.t){const id='f'+bars[g.c].t;if(!NOT.seen.has(id)){NOT.seen.add(id);GAME.notice('Gap filled','',(g.d>0?'Bullish':'Bearish')+' FVG '+fp(g.bot)+' to '+fp(g.top))}}}
 }
 let bars=[],IND={};
-const calc=()=>{const c=bars.map(b=>b.c);IND={sma20:sma(c,20),sma50:sma(c,50),ema21:ema(c,21),bb:boll(c,20,2),rsi:rsiF(c,14),smc:smcF(bars)}};
+const macdF=c=>{const a=ema(c,12),b=ema(c,26),m=c.map((_,i)=>a[i]-b[i]),f=m.findIndex(isFinite),sg=Array(c.length).fill(NaN);if(f>=0){const e=ema(m.slice(f),9);for(let i=0;i<e.length;i++)sg[f+i]=e[i]}return{m,s:sg,h:m.map((v,i)=>v-sg[i])}};
+const stochF=(B,p,k)=>{const raw=B.map((_,i)=>{if(i<p-1)return NaN;let h=-Infinity,l=Infinity;for(let j=i-p+1;j<=i;j++){h=Math.max(h,B[j].h);l=Math.min(l,B[j].l)}return h>l?(B[i].c-l)/(h-l)*100:50});const K=sma(raw.map(v=>isFinite(v)?v:0),k).map((v,i)=>i<p+k-2?NaN:v);const D=sma(K.map(v=>isFinite(v)?v:0),k).map((v,i)=>i<p+2*k-3?NaN:v);return{k:K,d:D}};
+const atrF=(B,p)=>{const o=Array(B.length).fill(NaN);let a=0;for(let i=1;i<B.length;i++){const tr=Math.max(B[i].h-B[i].l,Math.abs(B[i].h-B[i-1].c),Math.abs(B[i].l-B[i-1].c));if(i<=p){a+=tr;if(i===p){a/=p;o[i]=a}}else{a=(a*(p-1)+tr)/p;o[i]=a}}return o};
+const vwapF=(B,tf)=>{const o=[];let pv=0,v=0,key=null;for(const b of B){const d=new Date(b.t*1000),k=tf<86400?d.getUTCFullYear()+'-'+d.getUTCMonth()+'-'+d.getUTCDate():tf<604800?d.getUTCFullYear()+'-'+d.getUTCMonth():''+d.getUTCFullYear();if(k!==key){key=k;pv=0;v=0}const tp=(b.h+b.l+b.c)/3,vv=b.v||1;pv+=tp*vv;v+=vv;o.push(pv/v)}return o};
+const calc=()=>{const c=bars.map(b=>b.c);IND={sma20:sma(c,20),sma50:sma(c,50),ema21:ema(c,21),bb:boll(c,20,2),rsi:rsiF(c,14),macd:macdF(c),stoch:stochF(bars,14,3),atr:atrF(bars,14),vwap:vwapF(bars,st.tf),smc:smcF(bars)}};
 
 const cv=$('#cv'),ctx=cv.getContext('2d'),AX=72,TH=26;
 const view={bw:8,end:0};
@@ -508,12 +512,12 @@ function draw(){
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   const on=st.on,pw=W-AX,n=bars.length,bw=view.bw;
-  const rsiH=on.rsi?Math.round((H-TH)*.24):0,mainH=H-TH-rsiH;
+  const PANES=['rsi','macd','stoch','atr'].filter(id=>on[id]),paneH=PANES.length?Math.round((H-TH)*Math.min(.48,.14+.1*PANES.length)/PANES.length):0,mainH=H-TH-paneH*PANES.length;
   const X=i=>pw-(view.end-i)*bw;
   const i0=Math.max(0,Math.floor(view.end-pw/bw)-1),i1=Math.min(n-1,Math.ceil(view.end));
   let lo=Infinity,hi=-Infinity;
   const inc=v=>{if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v}};
-  for(let i=i0;i<=i1;i++){inc(bars[i].l);inc(bars[i].h);for(const id of['sma20','sma50','ema21'])if(on[id])inc(IND[id][i]);if(on.bb){inc(IND.bb.up[i]);inc(IND.bb.lo[i])}}
+  for(let i=i0;i<=i1;i++){inc(bars[i].l);inc(bars[i].h);for(const id of['sma20','sma50','ema21','vwap'])if(on[id])inc(IND[id][i]);if(on.bb){inc(IND.bb.up[i]);inc(IND.bb.lo[i])}}
   if(!isFinite(lo)){lo=bars[n-1].c*.99;hi=bars[n-1].c*1.01}
   const pd=(hi-lo)*.06||hi*.005;lo-=pd;hi+=pd;
   const top=34,bot=mainH-(on.vol?mainH*.14:8);
@@ -542,7 +546,7 @@ function draw(){
   for(let i=i0;i<=i1;i++){const b=bars[i],x=Math.round(X(i)),up=b.c>=b.o;ctx.fillStyle=up?C.up:C.dn;
     const yh=Y(b.h),yl=Y(b.l);ctx.fillRect(x,yh,1,Math.max(1,yl-yh));
     if(bw>=3){const yo=Y(b.o),yc=Y(b.c);ctx.fillRect(x-Math.floor(bodyW/2),Math.min(yo,yc),bodyW,Math.max(1,Math.abs(yc-yo)))}}
-  for(const d of INDS)if(['sma20','sma50','ema21'].includes(d.id)&&on[d.id])path(IND[d.id],d.col,1.6,i0,i1,X,Y);
+  for(const d of INDS)if(['sma20','sma50','ema21','vwap'].includes(d.id)&&on[d.id])path(IND[d.id],d.col,1.6,i0,i1,X,Y);
   drawSMC(X,Y,i0,i1,pw);
   XF={X,Y,PY,pw,mainH};drawTools();drawAlerts();
   // last price line
@@ -552,23 +556,30 @@ function draw(){
   ctx.restore();
   if(ly>0&&ly<mainH)label(pw+2,Math.min(Math.max(ly,10),mainH-10),fp(last.c),lc,'#fff');
   // rsi pane
-  let RY=null;
-  if(on.rsi){const t0=mainH,t1=mainH+rsiH;RY=v=>t0+10+(100-v)/100*(rsiH-20);
+  const PV=[],phi=mouse?Math.min(n-1,Math.max(0,Math.round(view.end-(pw-mouse.x)/bw))):n-1;
+  PANES.forEach((id,k)=>{const t0=mainH+k*paneH,h=paneH;let lo,hi,guides=[],lines=[],txt;
+    const vis=a=>{let a0=Infinity,a1=-Infinity;for(let i=i0;i<=i1;i++){const v=a[i];if(isFinite(v)){a0=Math.min(a0,v);a1=Math.max(a1,v)}}return[a0,a1]};
+    if(id==='rsi'){lo=0;hi=100;guides=[30,70];lines=[[IND.rsi,'#8b5cf6']];const v=IND.rsi[phi];txt=[['RSI 14',C.mute],[isFinite(v)?v.toFixed(2):'–','#8b5cf6']]}
+    else if(id==='stoch'){lo=0;hi=100;guides=[20,80];const S0=IND.stoch;lines=[[S0.k,'#ffc93c'],[S0.d,'#ff3d81']];txt=[['Stoch 14 3',C.mute],[isFinite(S0.k[phi])?S0.k[phi].toFixed(1):'–','#ffc93c'],[isFinite(S0.d[phi])?S0.d[phi].toFixed(1):'–','#ff3d81']]}
+    else if(id==='atr'){[lo,hi]=vis(IND.atr);if(!isFinite(lo)){lo=0;hi=1}const pd=(hi-lo)*.1||hi*.1;lo-=pd;hi+=pd;lines=[[IND.atr,'#ff8a3d']];txt=[['ATR 14',C.mute],[fp(IND.atr[phi]),'#ff8a3d']]}
+    else{const M=IND.macd;const a=vis(M.m),b=vis(M.s),c=vis(M.h);const m=Math.max(Math.abs(a[0]),Math.abs(a[1]),Math.abs(b[0]),Math.abs(b[1]),Math.abs(c[0]),Math.abs(c[1]))||1;lo=-m*1.1;hi=m*1.1;guides=[0];lines=[[M.m,'#3de2ff'],[M.s,'#ff8a3d']];txt=[['MACD',C.mute],[fp(M.m[phi]),'#3de2ff'],[fp(M.s[phi]),'#ff8a3d'],[fp(M.h[phi]),M.h[phi]>=0?C.up:C.dn]]}
+    const PYf=v=>t0+10+(hi-v)/(hi-lo)*(h-20);PV.push({t0,h,inv:y=>hi-(y-t0-10)/(h-20)*(hi-lo),id});
     ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(0,t0+.5);ctx.lineTo(W,t0+.5);ctx.stroke();
-    ctx.fillStyle='rgba(139,92,246,.07)';ctx.fillRect(0,RY(70),pw,RY(30)-RY(70));
-    ctx.setLineDash([3,4]);ctx.strokeStyle=C.mute;ctx.globalAlpha=.6;for(const v of[30,70]){const y=Math.round(RY(v))+.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([]);
-    ctx.fillStyle=C.mute;ctx.textAlign='left';ctx.textBaseline='middle';for(const v of[30,50,70])ctx.fillText(v,pw+8,RY(v));
-    ctx.save();ctx.beginPath();ctx.rect(0,t0,pw,rsiH);ctx.clip();path(IND.rsi,'#8b5cf6',1.5,i0,i1,X,RY);ctx.restore();
-    const hi_=mouse?Math.min(n-1,Math.max(0,Math.round(view.end-(pw-mouse.x)/bw))):n-1;
-    ctx.font='600 12px "Chakra Petch",system-ui,sans-serif';ctx.fillStyle=C.mute;ctx.fillText('RSI 14',12,t0+14);ctx.fillStyle='#8b5cf6';ctx.fillText(isFinite(IND.rsi[hi_])?IND.rsi[hi_].toFixed(2):'–',62,t0+14);
-    if(t1)void 0}
+    if(id==='rsi'){ctx.fillStyle='rgba(139,92,246,.07)';ctx.fillRect(0,PYf(70),pw,PYf(30)-PYf(70))}
+    ctx.setLineDash([3,4]);ctx.strokeStyle=C.mute;ctx.globalAlpha=.6;for(const v of guides){const y=Math.round(PYf(v))+.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(pw,y);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([]);
+    ctx.font='13px "Chakra Petch",system-ui,sans-serif';ctx.fillStyle=C.mute;ctx.textAlign='left';ctx.textBaseline='middle';for(const v of(guides.length&&id!=='macd'?guides:[lo+(hi-lo)*.15,hi-(hi-lo)*.15]))ctx.fillText(id==='rsi'||id==='stoch'?v:fp(v),pw+8,PYf(v));
+    ctx.save();ctx.beginPath();ctx.rect(0,t0,pw,h);ctx.clip();
+    if(id==='macd'){const H0=IND.macd.h,z=PYf(0),bwh=Math.max(1,Math.round(bw*.6));for(let i=i0;i<=i1;i++){const v=H0[i];if(!isFinite(v))continue;const y=PYf(v);ctx.fillStyle=v>=0?C.up:C.dn;ctx.globalAlpha=.45;ctx.fillRect(Math.round(X(i)-bwh/2),Math.min(y,z),bwh,Math.max(1,Math.abs(z-y)))}ctx.globalAlpha=1}
+    for(const[a,c]of lines)path(a,c,1.5,i0,i1,X,PYf);ctx.restore();
+    ctx.font='600 12px "Chakra Petch",system-ui,sans-serif';let tx=12;for(const[t,c]of txt){ctx.fillStyle=c;ctx.fillText(t,tx,t0+14);tx+=ctx.measureText(t).width+10}
+  });
   // crosshair
   let hi_=n-1;
   if(mouse&&mouse.x<pw&&mouse.y<H-TH){
     hi_=Math.min(n-1,Math.max(0,Math.round(view.end-(pw-mouse.x)/bw)));
     const cx=Math.round(X(hi_))+.5,cy=Math.round(mouse.y)+.5;
     ctx.strokeStyle=C.cross;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H-TH);ctx.moveTo(0,cy);ctx.lineTo(pw,cy);ctx.stroke();ctx.setLineDash([]);
-    const val=mouse.y<mainH?fp(PY(mouse.y)):RY?(100-(mouse.y-mainH-10)/(rsiH-20)*100).toFixed(2):'';
+    const pv=PV.find(q=>mouse.y>=q.t0&&mouse.y<q.t0+q.h),val=mouse.y<mainH?fp(PY(mouse.y)):pv?(pv.id==='rsi'||pv.id==='stoch'?pv.inv(mouse.y).toFixed(2):fp(pv.inv(mouse.y))):'';
     label(pw+2,cy,val,C.ink,C.bg);
     ctx.font='600 12px "Chakra Petch",system-ui,sans-serif';const tt=full(hi_),tw=ctx.measureText(tt).width+16,tx=Math.min(Math.max(cx-tw/2,0),pw-tw);
     ctx.fillStyle=C.ink;ctx.fillRect(tx,H-TH+2,tw,TH-4);ctx.fillStyle=C.bg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tt,tx+tw/2,H-TH/2);
@@ -582,7 +593,7 @@ function legend(i){
   let h=`<div class="row"><b>${esc(st.sym.s)}</b><span class="k">${esc(tfn)} · ${esc(st.sym.n)}</span></div>`+
    `<div class="row"><span><span class="k">O</span> ${fp(b.o)}</span><span><span class="k">H</span> ${fp(b.h)}</span><span><span class="k">L</span> ${fp(b.l)}</span><span><span class="k">C</span> <span class="${cl}">${fp(b.c)}</span></span><span class="${cl}">${ch>=0?'+':''}${fp(ch)} (${ch>=0?'+':''}${pc.toFixed(2)}%)</span>${st.on.vol?`<span><span class="k">Vol</span> ${fv(b.v)}</span>`:''}</div>`;
   const chips=[];
-  for(const d of INDS){if(!st.on[d.id]||d.id==='vol'||d.id==='rsi'||d.id==='smc'||d.id==='fvg')continue;
+  for(const d of INDS){if(!st.on[d.id]||['vol','rsi','smc','fvg','macd','stoch','atr'].includes(d.id))continue;
     const v=d.id==='bb'?`${fp(IND.bb.up[i])} / ${fp(IND.bb.lo[i])}`:fp(IND[d.id][i]);
     chips.push(`<span class="ch"><i style="background:${d.col}"></i><span class="k">${d.l}</span> ${v}</span>`)}
   if(chips.length)h+=`<div class="row">${chips.join('')}</div>`;
